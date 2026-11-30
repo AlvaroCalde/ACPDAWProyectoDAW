@@ -1,5 +1,5 @@
 ## Documentación del entorno de explotación        
-<br><br><br>
+<br><br>
 ## Índice       
 
 - [1. Introducción](#1-introducción)
