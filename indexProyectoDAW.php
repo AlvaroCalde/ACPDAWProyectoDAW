@@ -8,9 +8,10 @@
     <link rel="stylesheet" href="./webroot/css/estilos.css">
 </head>
 <body>
-    <header>
-        <p id="inicio">ÁLVARO CALDERÓN PÉREZ</p>
-    </header>
+    <nav>
+        <img src="./webroot/images/LogoDAW.png" alt="logo">
+        <h2 id="inicio">DESPLIEGUE DE APLICACIONES WEB</h2>
+    </nav>
     <main>
         <div class="content">
             <div class="UD1" id="1"> 
@@ -50,7 +51,7 @@
          </div>
     </main>           
     <footer>
-        <address>2026-27 IES Los Sauces Álvaro Calderón Pérez. Todos los derechos reservados.</address>
+        <address>2026-27 IES Los Sauces <span style="color: #000000; background-color: white; font-weight: bold; padding: 2px 6px; border-radius: 4px;">Álvaro Calderón Pérez</span>. Todos los derechos reservados.</address>
         <a href="https://github.com/AlvaroCalde/ACPDAWProyectoDAW" target="blank"><img src="/webroot/images/github.png" alt="enlace a github" ></a>                       
     </footer>
 </body>

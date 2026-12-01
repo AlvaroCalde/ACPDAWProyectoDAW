@@ -9,19 +9,24 @@ body {
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
-header {
-    background-color: #1a1b1e;
+nav {
+    background-color: black; 
     color: #f39c12;
-    text-align: center;
-    padding: 1.8rem 1rem;
-    font-size: 1.3rem;
-    font-weight: 700;
-    letter-spacing: 2px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    text-transform: uppercase;
+    padding: 5px 20px;
+    display: flex;
+    align-items: center; /* Centra los elementos verticalmente */
+    position: relative; /* Necesario para que el h2 se centre respecto al nav */
 }
 
-header p {
+nav img {
+    width: 220px;
+    height: 80px;
+}
+
+nav h2 {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%); /* Lo coloca exactamente en el centro */
     margin: 0;
 }
 
