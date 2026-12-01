@@ -20,7 +20,10 @@
   - [6.2 Conexión SSH](#62-conexión-ssh)
 - [7. Configuración Avanzada](#7-configuración-avanzada)
   - [7.1 Archivo .htaccess](#71-archivo-htaccess)
-
+- [8. Casos de uso](#8-casos-de-uso)
+  - [8.1 Crear y desplegar un proyecto con base de datos](#81-crear-y-desplegar-un-proyecto-con-base-de-datos)
+  - [8.2 Modificar un proyecto existente](#82-modificar-un-proyecto-existente)
+  
 ---
 
 ## 1. Introducción
@@ -398,11 +401,89 @@ directoryindex indexProyectoCIB.php
 # Redirección de errores a páginas personalizadas en carpeta error de raíz del dominio/subdominio
 ErrorDocument 404 /error/404.html
 ErrorDocument 403 /error/403.html
-```
+```         
 
-**Recursos adicionales:**
+## 8. Casos de uso      
+## 8. Casos de uso
 
-Para más información sobre configuraciones avanzadas de `.htaccess`, consulta:  
-https://www.ionos.es/digitalguide/hosting/cuestiones-tecnicas/los-mejores-trucos-para-archivos-htaccess/
+### 8.1 Crear y desplegar un proyecto con base de datos
+
+Este caso cubre el flujo completo para poner en marcha un proyecto nuevo en el entorno de explotación desde cero.
+
+**Requisitos previos:**
+- Código fuente del proyecto listo en tu equipo local (rama `master`).
+- Script SQL con la estructura de tablas y la carga inicial de datos.
+- Credenciales de acceso a Plesk y MobaXterm configurado.
+
+**Pasos:**
+
+1. **Crear el subdominio (opcional si el proyecto va en carpeta raíz):**
+   - Accede a **Sitios web y dominios** → **Añadir subdominio** (ver [sección 3.1](#31-crear-subdominios)).
+   - Asigna el nombre del proyecto y establece la raíz del documento en `/httpdocs/NombreDelProyecto` (recuerda borrar el nombre del dominio que añade Plesk por defecto).
+
+2. **Crear la base de datos y su usuario:**
+   - Ve a **Bases de datos** → **Añadir base de datos** (ver [sección 5.1](#51-crear-base-de-datos-en-plesk)).
+   - Indica el nombre de la base de datos, vincúlala al subdominio recién creado y crea un usuario con una contraseña segura.
+   - Anota el **nombre de la base de datos**, el **usuario** y la **contraseña**.
+
+3. **Importar la estructura y los datos iniciales:**
+   - En la base de datos creada, haz clic en **Importar volcado** y selecciona tu archivo `.sql` local (ver [sección 5.2](#52-importar-datos-volcado-sql)).
+   - Abre **phpMyAdmin** para comprobar que todas las tablas y registros se hayan creado sin errores.
+
+4. **Subir los archivos del proyecto:**
+   - Conéctate por SFTP con **MobaXterm** (ver [sección 6.1](#61-conexión-sftp)) o utiliza el gestor de **Archivos** de Plesk.
+   - Navega hasta `/httpdocs/NombreDelProyecto` y sube las carpetas y archivos de tu proyecto local.
+
+5. **Configurar la conexión a la base de datos:**
+   - Localiza el archivo de configuración de la base de datos en el servidor (por ejemplo, `conf/confDBPDO.php`).
+   - Edítalo directamente en el servidor (desde Plesk o MobaXterm) para introducir las credenciales de explotación (`localhost`, nombre de la BD, usuario y contraseña), evitando subir contraseñas reales al repositorio (ver [sección 5.4](#54-configuración-de-conexión)).
+
+6. **Configurar el archivo `.htaccess` (si aplica):**
+   - Verifica que en la raíz del proyecto (`/httpdocs/NombreDelProyecto/.htaccess`) estén definidas las directivas necesarias: `directoryindex`, páginas de error personalizadas o autenticación HTTP (ver [sección 7.1](#71-archivo-htaccess)).
+
+7. **Comprobar el despliegue:**
+   - Accede desde el navegador a la URL del subdominio o carpeta del proyecto.
+   - Verifica que la aplicación cargue el índice correcto, se conecte a la base de datos y realice operaciones básicas (consulta, inserción o inicio de sesión).
 
 ---
+
+### 8.2 Modificar un proyecto existente
+
+Este caso describe cómo actualizar una aplicación que ya está publicada en explotación sin perder la configuración del servidor ni provocar errores en la base de datos.
+
+**Pasos:**
+
+1. **Preparar los cambios en local:**
+   - Realiza y prueba las modificaciones en tu entorno de desarrollo (rama `developer`).
+   - Cuando funcionen correctamente, integra los cambios en la rama `master`.
+
+2. **Realizar copia de seguridad (recomendado ante cambios importantes):**
+   - **Archivos:** Descarga una copia de la carpeta del proyecto desde el servidor mediante MobaXterm.
+   - **Base de datos:** Si vas a modificar tablas o datos, entra en **Bases de datos** → **Exportar volcado** en Plesk para guardar un respaldo `.sql`.
+
+3. **Subir los archivos modificados:**
+   - Conéctate por SFTP con **MobaXterm** y navega hasta `/httpdocs/NombreDelProyecto`.
+   - Sube únicamente los archivos y carpetas que hayan cambiado, sobrescribiendo las versiones anteriores.
+   - **Nota crítica:** No sobrescribas el archivo de configuración de la base de datos (`confDBPDO.php`) ni el `.htaccess` del servidor si contienen credenciales o rutas específicas de explotación.
+
+4. **Aplicar cambios en la base de datos (si aplica):**
+   - **Modificaciones puntuales (nueva columna, cambio de tabla, actualización de registros):** Abre **phpMyAdmin** desde Plesk, ve a la pestaña **SQL** y ejecuta el script de actualización (ver [sección 5.3](#53-gestión-con-phpmyadmin)).
+   - **Reinicio completo de la base de datos:** Ejecuta tus scripts guardados en favoritos de phpMyAdmin (borrado, creación y carga inicial) o importa el nuevo archivo `.sql` desde **Importar volcado**.
+
+5. **Verificar el funcionamiento:**
+   - Recarga la aplicación en el navegador (usa `Ctrl + F5` para evitar problemas con la caché del navegador).
+   - Comprueba que las nuevas funcionalidades operan correctamente y que las funciones anteriores siguen trabajando sin errores.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
