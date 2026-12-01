@@ -73,7 +73,7 @@ Los subdominios permiten organizar diferentes proyectos o secciones de tu sitio 
 
 En nuestro caso será dentro de `httpdocs`. Por ejemplo, si queremos poner la aplicación al tema 4 de DWES, la ruta sería:
 ```
-/httpdocs/JTGDWESProyectoTema4
+/httpdocs/ACPDWESProyectoTema4
 ```
 
 **Nota crítica:** Asegúrate de que el nombre de la carpeta sea solo el del proyecto, ya que por defecto Plesk pone el dominio entero a esta carpeta. Tendrás que borrarlo antes de darle aceptar.
@@ -108,10 +108,6 @@ El registro DNS ya estará activo. Este método es útil cuando necesitas config
 
 ## 4. Despliegue de Aplicaciones
 
-### 4.1 Método 1: Subida manual (FTP/SFTP)
-
-Este método es ideal para subidas rápidas o cuando no trabajas con control de versiones.
-
 **Configurar acceso FTP:**
 
 1. En el panel de Plesk, ve a **Sitios web y dominios**
@@ -129,7 +125,8 @@ Este método es ideal para subidas rápidas o cuando no trabajas con control de 
 Puedes usar cualquiera de estos clientes para conectarte:
 - **FileZilla**
 - **WinSCP**
-- **MobaXterm**
+- **MobaXterm**      
+Nosotros usaremos MobaXterm
 
 **Datos de conexión:**
 - **Protocolo**: SFTP (recomendado) o FTP
@@ -192,12 +189,11 @@ Una vez creada la base de datos, puedes importar la estructura y los datos inici
 
 **Preparar archivos:**
 
-1. Crea un archivo `.sql` con los scripts de:
+Crea un archivo `.sql` con los scripts de:
    - Creación de tablas
    - Carga inicial de datos (si la hay)
    - (Opcionalmente, script de borrado)
 
-2. Comprime el archivo `.sql` en formato **ZIP**
 
 **Importar en Plesk:**
 
@@ -207,8 +203,8 @@ Una vez creada la base de datos, puedes importar la estructura y los datos inici
 
 3. Configura la importación:
    - **Ubicación**: Selecciona **Desde el ordenador local**
-   - Haz clic en **Seleccionar un archivo .sql .zip**
-   - Selecciona el archivo ZIP que preparaste
+   - Haz clic en **Seleccionar un archivo .sql**
+   - Selecciona el script que preparaste
 
 
 4. Haz clic en **Importar volcado**

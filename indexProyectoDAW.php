@@ -15,8 +15,7 @@
         <div class="content">
             <div class="UD1" id="1"> 
                 <p>ARQUITECTURA WEB. IMPLANTACIÓN, CONFIGURACIÓN Y ADMINISTRACIÓN DE SERVIDORES WEB</p>
-                <a href="https://github.com/AlvaroCalde/ACPDAWProyectoDAW/blob/master/docs/ServidorDeDesarrollo.md" class="ej"  target="_blank">USED</a>
-                <a href="https://github.com/AlvaroCalde/ACPDAWProyectoDAW/blob/master/docs/ClienteDeDesarrollo.md" class="ej"  target="_blank">W10ED</a>
+                
             </div>
         
         
@@ -24,6 +23,9 @@
         
             <div class="UD2" id="2"> 
                 <p>IMPLANTACIÓN, CONFIGURACIÓN Y ADMINISTRACIÓN DE SERVIDORES APLICACIONES</p>
+                <a href="https://github.com/AlvaroCalde/ACPDAWProyectoDAW/blob/master/docs/ServidorDeDesarrollo.md" class="ej"  target="_blank">USED</a>
+                <a href="https://github.com/AlvaroCalde/ACPDAWProyectoDAW/blob/master/docs/EntornoExplotacion.md" class="ej"  target="_blank">USEE</a>
+                <a href="https://github.com/AlvaroCalde/ACPDAWProyectoDAW/blob/master/docs/ClienteDeDesarrollo.md" class="ej"  target="_blank">W10ED</a>
             </div>
         
         
@@ -34,9 +36,9 @@
          
         
 
-            <div class="UD4" id="4"> 
-                
+            <div class="UD4" id="4">           
                 <p>CONTROL DE VERSIONES</p>
+                <a href="https://github.com/AlvaroCalde/ACPDAWProyectoDAW/blob/master/docs/GitHub.md" class="ej"  target="_blank">Guía Git</a>
             </div>
            
         
