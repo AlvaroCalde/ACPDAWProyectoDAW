@@ -1,4 +1,3 @@
-* 1\. Servidor de Desarrollo
 
   * [1.1 Ubuntu Server 26.04.1 LTS](#11-ubuntu-server-26041-lts)
 
