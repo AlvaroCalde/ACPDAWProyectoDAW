@@ -1,4 +1,4 @@
-* [1. Servidor de Desarrollo](#1-servidor-de-desarrollo)
+* 1\. Servidor de Desarrollo
 
   * [1.1 Ubuntu Server 26.04.1 LTS](#11-ubuntu-server-26041-lts)
 
@@ -14,15 +14,15 @@
 
     * [Cuentas desarrolladoras](#cuentas-desarrolladoras)
 
-  * [1.2 UFW](#1.2_UFW)
+  * [1.2 UFW](#12-ufw)
 
     * [Instalar cortafuegos](#instalar-cortafuegos)
 
     * [Instalar antivirus](#instalar-antivirus)
 
-  * [1.3 SSH](#1.3_SSH)
+  * [1.3 SSH](#13-ssh)
 
-    * [Instalar SSH](#instalar-SSH)
+    * [Instalar SSH](#instalar-ssh)
 
     * [Comprobar conexión](#comprobar-conexión)
 
@@ -58,6 +58,12 @@
 
     * [Instalación](#instalación-2)
 
+* [2. Sitios virtuales](#2-sitios-virtuales)
+
+  * [2.1 Crear DNS sitio1 en Plesk](#21-crear-dns-sitio1-en-plesk)
+
+  * [2.2 Configurar sitio1](#22-configurar-sitio1)
+
 ## 1. Servidor de Desarrollo
 
 ### 1.1 Ubuntu Server 26.04.1 LTS
@@ -82,17 +88,19 @@
 
 Para cambiar el hostname se usa:
 
-```bash
+```
 sudo hostnamectl set-hostname nuevo-nombre
+
 ```
 
 Para comprobar todos estos valores debemos usar los siguientes comandos:
 
-```bash
+```
 hostname
 
 lsblk
 sudo fdisk -l /dev/sda                          # Comprobar las distintas particiones del disco, su tamaño y su raíz
+
 ```
 
 #### Nombre y configuración de red
@@ -100,13 +108,14 @@ sudo fdisk -l /dev/sda                          # Comprobar las distintas partic
 **Configuración de red**
 Antes de realizar cualquier cambio en la configuración mostramos la ip que tenemos y el dns de nuestra red mediante estos comandos.
 
-```bash
+```
 ip a
+
 ```
 
 Editar el fichero de configuración del interface de red  **/etc/netplan**.
 
-```yaml
+```
 # This is the network config written by 'subiquity'
 network:
   version: 2
@@ -121,12 +130,14 @@ network:
       nameservers:
         addresses: [10.151.123.21, 10.151.126.21]
         search: [educa.jcyl.es]
+
 ```
 
 Para terminar, debemos realizar el siguiente comando:
 
-```bash
+```
 sudo netplan apply              # Aplicamos la configuración de red guardada en el archivo enp0s3.yaml.
+
 ```
 
 #### Actualizar el sistema
@@ -134,16 +145,17 @@ sudo netplan apply              # Aplicamos la configuración de red guardada en
 Antes de realizar una instalación nueva o al encender nuestra máquina virtual se debe actualizar el sistema
 y sus aplicaciones.
 
-```bash
+```
 sudo apt update                 # Actualiza el sistema y aplicaciones
 sudo apt upgrade                # Actualiza los paquetes
+
 ```
 
 #### Configuración de fecha y hora
 
 Para comprobar la fecha y la hora, y modificarlas, usaremos los siguientes comandos:
 
-```bash
+```
 date                                                # Comprobar la fecha y hora
 # Comprobar la hora y fechar en formato: día YYYY-MM-DD HH:MM:SS 
 # También muestra la zona horaría en la que está trabajando el sistema.
@@ -151,13 +163,14 @@ timedatectl
 
 # Para modificar la zona horaria debemos usar el siguiente comando:
 sudo timedatectl set-timezone Europe/Madrid         # En caso de querer poner la zona horaria de Madrid UTG+1.
+
 ```
 
 #### Cuentas administradoras
 
 > root(inicio)
 >
-> miadmin/paso\
+> miadmin/paso\\
 >
 > miadmin2/paso
 
@@ -165,13 +178,14 @@ Apache ya nos crea (durante la instalación principal) una cuenta administradora
 
 Una vez configurada la red y verificado el servicio, creamos el usuario miadmin2:
 
-```bash
+```
 sudo adduser miadmin2                   #Creamos el usuario con contraseña paso e ignoramos el resto de datos que nos piden
+
 ```
 
 Una vez creado el usuario tenemos que darle privilegios de sudo, es decir, meterle en el grupo sudoers para que pueda hacer ciertos comandos:
 
-```bash
+```
 sudo usermod -aG sudo miadmin2          
 # Meter al usuario miadmin2 en el grupo sudo sin quitarle del resto de grupos que pertenece y -G indica los grupos suplementarios a los que quieres añadir el usuario.
 # Ahora lo que tenemos que hacer es el meter a miadmin2 en los mismos grupos que miadmin usando este comando y listando
@@ -180,6 +194,7 @@ sudo usermod -aG sudo miadmin2
 **Comandos recomendados**
 su nombreusuario                        # Inicia sesión en el usuario indicado.
 exit                                    # Cierra la sesión actual.
+
 ```
 
 #### Cuentas desarrolladoras
@@ -188,7 +203,7 @@ exit                                    # Cierra la sesión actual.
 > operadorweb2/paso
 > operadorweb3/paso
 
-```bash
+```
 sudo adduser --home /var/www/html --ingroup www-data --shell /bin/bash operadorweb
 
 # Ahora debemos cambiar el dueño de la carpeta /var/www/html para que pertenezca a operadorweb
@@ -201,22 +216,24 @@ ls -al /var/www/html
 drwxrwxr-x 2 operadorweb www-data  4096 oct  9 10:30 .
 drwxr-xr-x 3 root        root      4096 oct  9 10:30 ..
 -rwxrwxr-x 1 operadorweb www-data 10671 oct  9 10:30 index.html
+
 ```
 
-## 1.2  UFW
+## 1.2 UFW
 
 #### Instalar cortafuegos
 
 Para comprobar el estado del cortafuegos y saber si está activado o desactivado, se debe  usar el siguiente comando:
 
-```bash
+```
 sudo systemctl status ufw                           # Mostrar el status del cortafuegos.
 sudo systemctl start | restart ufw                    # Arrancar el cortafuegos.
+
 ```
 
 De la misma manera podemos comprobar el SSH:
 
-```bash
+```
 sudo systemctl status ssh                           # Mostrar el status del servicio SSH.
 sudo systemctl start|restart ssh                    # Arrancar el servicio SSH.
 
@@ -225,53 +242,61 @@ sudo ufw status numbered
 
 # Normalmente va a estar activo el puerto 22 y el puerto 22 v6. Éste último hay que borrarlo.
 sudo ufw delete "numeropuerto"
+
 ```
 
 #### Instalar antivirus
 
 Se actualiza el servidor
 
-```bash
+```
 sudo apt update
 sudo apt upgrade -y
+
 ```
 
 Se intala el antivirus clamav
 
-```bash
+```
 sudo apt install clamav clamav-daemon -y
+
 ```
 
 Se actualiza la base de datos del virus:
 Pimero se detiene el servicio
 
-```bash
+```
 sudo systemctl stop clamav-freshclam
+
 ```
 
 y se actualiza la base de datos manualmente
 
-```bash
+```
 sudo freshclam
+
 ```
 
 Se inicia y habilita para el arranque automatico
 
-```bash
+```
 sudo systemctl start clamav-freshclam
 sudo systemctl enable clamav-freshclam
+
 ```
 
 Se verifica el servicio de actualización de definiciones de virus esté activo:
 
-```bash
+```
 systemctl status clamav-freshclam
+
 ```
 
 Para saber la version del antivirus
 
-```bash
+```
 clamscan --version
+
 ```
 
 ## 1.3 SSH
@@ -287,17 +312,18 @@ Por tanto tenemos dos opciones para obtener el servicio SSH en nuestra máquina:
 
 **2ª Opción:** usar el siguiente comando:
 
-```bash
+```
 # Actualizamos el sistema operativo.
 sudo apt update
 
 # Instalamos el servicio SSH.
 sudo apt install openssh-server -y
+
 ```
 
 En cualquiera de los dos casos debemos de comprobar que se ha instalado el servicio correctamente:
 
-```bash
+```
 sudo systemctl status ssh
 
 # En caso de necesitar iniciarlo o reiniciarlo tenemos este comando
@@ -305,6 +331,7 @@ sudo systemctl [start|restart] ssh
 
 # Para que el servicio se inicie cada vez que se encienda la máquina tenemos este comando
 sudo systemctl enable ssh
+
 ```
 
 #### Comprobar conexión
@@ -312,8 +339,9 @@ sudo systemctl enable ssh
 Para conectarnos con la máquina con SSH deberemos abrir la consola de comandos en un dispositivo de la misma red
 y escribir el siguiente comando:
 
-```bash
+```
 ssh usuario@ip
+
 ```
 
 Nos pedirá la contraseña del usuario y nos iniciará sesión. En ese momento podremos gestionar en remoto desde esa consola.
@@ -327,7 +355,7 @@ Para instalar un servidor web vamos a descargar y configurar Apache. El primer p
 también los paquetes instalados. A continuación instalamos Apache2 y abrimos el puerto 80 que es el utilizados
 por Apache. Al abrir el puerto se abrirá tanto el normal como el (v6) y, por recomendación de seguridad, lo borraremos.
 
-```bash
+```
 sudo apt update                         #Actualizamos OS
 sudo apt upgrade                        #Actualizamos paquetes instalados
 
@@ -337,11 +365,12 @@ sudo ufw allow 80                       #Habilitamos el puerto 80 desde el corta
 
 sudo ufw status numbered                
 sudo ufw delete 'numeropuerto'          #Borramos el puerto 80 (v6) usando su número de indetificación
+
 ```
 
 Si no se ha añadido antes el usuario operadorweb:
 
-```bash
+```
 sudo adduser --home /var/www/html --ingroup www-data --shell /bin/bash operadorweb
 
 # Ahora debemos cambiar el dueño de la carpeta /var/www/html para que pertenezca a operadorweb
@@ -354,6 +383,7 @@ ls -al /var/www/html
 drwxrwxr-x 2 operadorweb www-data  4096 oct  9 10:30 .
 drwxr-xr-x 3 root        root      4096 oct  9 10:30 ..
 -rwxrwxr-x 1 operadorweb www-data 10671 oct  9 10:30 index.html
+
 ```
 
 #### Verficación del servicio
@@ -363,9 +393,10 @@ navegador desde el ordenador anfitrión y buscando la página con al dirección 
 página como la de abajo es que Apache esta funcionando correctamente y que ambas máquinas están en la misma red.
 La otra forma es mediante los siguientes comandos:
 
-```bash
+```
 sudo service apache2 {opcion}
 sudo systemctl {opcion} apache2
+
 ```
 
 #### Módulos
@@ -432,7 +463,7 @@ garantizando confidencialidad, integridad y autenticación de los datos.
 **Instalación**
 Generar clave privada SSL
 
-```bash
+```
 # Habilitamos el módulo ssl
 sudo a2enmod ssl
 
@@ -472,21 +503,23 @@ sudo systemctl restart apache2
 sudo ufw allow 443
 sudo ufw status numbered # Comprobar el número del puerto 443(v6)
 sudo ufw delete (nº)
+
 ```
 
 **Redirección de http a https**
 
 Modificar el archivo de configuración de Apache
 
-```bash
+```
 sudo nano /etc/apache2/apache2.conf
+
 ```
 
 Busca las lineas que modifican el directorio var/www y en AllowOverride cambia None por All
 
 Para quitar un aviso más adelante entramos a la configuración del sitio y añadimos un ServerName con el nombre del server
 
-```bash
+```
 sudo nano /etc/apache2/sites-available/000-default.conf
 
 ServerName acp-used
@@ -494,53 +527,57 @@ ServerName acp-used
 sudo apache2ctl configtest # Revisamos que la sintaxis esté bien(aquí daba el aviso)
 
 sudo systemctl restart apache2
+
 ```
 
 **Consejo**
 Al entrar con un navegador al servidor, nos indica que no es seguro debido a que la autoridad certificadora no es segura.
-El certificado es autofirmado por el usuario, en este caso yo, y no es de confianza para el navegador. Esto se puede se puede resolver
+El certificado es autofirmado por el usuario, en este caso yo, y no es de confianza para el navegador. Esto se puede resolver
 de dos formas.
 
-> 1. Pedir a una autoridad certificadora que firme el certificado para que así sea reconocido por el navegador y sea seguro.\
+> 1. Pedir a una autoridad certificadora que firme el certificado para que así sea reconocido por el navegador y sea seguro.\\
 >
 > 2. Introducir como autoridad certificadora a tu propio usuario en tu dispositivo. No supone un riesgo ya que te estás dando confianza
 >    a ti mismo.
 
 #### Cuentas enjauladas
 
-Un usuario **enjaulado** (*chroot*) ve su carpeta como si fuera la raíz `/` del sistema: no puede salir de ella ni ver nada del resto del servidor. Es la forma habitual de dar acceso a un alojamiento web a clientes o alumnos. La parte de SSH que lo hace posible se configuró en el [apartado 1.4](#14-actualización-nombre-zona-horaria-ssh-cortafuegos-y-antivirus) (`Match Group sftpusers`).
+Un usuario **enjaulado** (*chroot*) ve su carpeta como si fuera la raíz `/` del sistema: no puede salir de ella ni ver nada del resto del servidor. Es la forma habitual de dar acceso a un alojamiento web a clientes o alumnos. La parte de SSH que lo hace posible se configuró en el apartado de SSH (`Match Group sftpusers`).
 
 **1. Crear el grupo** de los usuarios enjaulados:
 
-```bash
+```
 sudo groupadd sftpusers
+
 ```
 
 **2. Crear el usuario** `enjaulado1`, con grupo primario `www-data` y grupo secundario `sftpusers`:
 
-```bash
+```
 # La opción -m crea el directorio si no existe
 sudo useradd -g www-data -G sftpusers -m -d /var/www/enjaulado1 enjaulado1
 
 # Establecer la contraseña (paso)
 echo 'enjaulado1:paso' | sudo chpasswd
+
 ```
 
 > **Corrección.** En la versión anterior los guiones de estas órdenes eran guiones largos tipográficos (`–g`, `–G`, `–d`, `–R`), que la terminal no reconoce como opciones: al copiar y pegar daban error. Aquí son guiones normales (`-`).
 
 **3. La jaula debe pertenecer a `root`.** Es una exigencia de SSH: el directorio de la jaula tiene que ser de `root` y nadie más debe poder escribir en él. Si no se cumple, SSH rechaza la conexión.
 
-```bash
+```
 # El directorio de la jaula pasa a ser de root
 sudo chown root:root /var/www/enjaulado1
 
 # Se elimina el permiso de escritura
 sudo chmod 555 /var/www/enjaulado1
+
 ```
 
 **4. Carpeta de trabajo.** Como el usuario no puede escribir en su propia jaula, se le crea dentro la carpeta `httpdocs`, que es donde trabajará:
 
-```bash
+```
 # Crear la carpeta httpdocs
 sudo mkdir /var/www/enjaulado1/httpdocs
 
@@ -549,11 +586,12 @@ sudo chmod -R 2775 /var/www/enjaulado1/httpdocs
 
 # Propietario y grupo de la carpeta
 sudo chown -R enjaulado1:www-data /var/www/enjaulado1/httpdocs
+
 ```
 
 > **¿Qué es el 2 de `2775`?** Es el bit *setgid*: todo lo que se cree dentro de `httpdocs` heredará el grupo `www-data`, de modo que Apache siempre podrá leer lo que suba el usuario.
 
-```bash
+```
 # Información de operadorweb
 id operadorweb
 grep operadorweb /etc/passwd
@@ -561,15 +599,17 @@ grep operadorweb /etc/passwd
 # Propiedad y permisos del directorio web
 ls -la /var/www/
 ls -ld /var/www/html
+
 ```
 
 **Salida esperada:**
 
-```text
+```
 drwxrwxr-x 3 operadorweb www-data 4096 Sep 21 21:34 /var/www/html
+
 ```
 
-```bash
+```
 # Permisos y directorios desde /var/www: debe aparecer "enjaulado1"
 ls -l /var/www
 
@@ -578,15 +618,17 @@ ls -l /var/www/enjaulado1
 
 # Comprobar que el usuario está creado y pertenece a www-data y sftpusers
 id enjaulado1
+
 ```
 
-```text
+```
 dr-xr-xr-x 3 root        root     4096 Nov 16 17:10 enjaulado1
 drwxrwxr-x 3 operadorweb www-data 4096 Nov 16 17:05 html
 
 drwxrwsr-x 2 enjaulado1  www-data 4096 Nov 16 17:10 httpdocs
 
 uid=1003(enjaulado1) gid=33(www-data) groups=33(www-data),1004(sftpusers)
+
 ```
 
 *(Los números de `uid` y de grupo pueden variar.)* En `ls -l` se muestra, por orden:
@@ -597,12 +639,13 @@ La `s` de `drwxrwsr-x` es el bit *setgid* del apartado anterior.
 
 **Prueba real de la jaula**, desde una terminal del equipo anfitrión:
 
-```bash
+```
 # Debe conectar (contraseña: paso). Dentro, "pwd" responde "/" y "ls" solo muestra httpdocs
 sftp enjaulado1@10.199.8.153
 
 # Debe ser rechazado: el usuario enjaulado no tiene acceso a la terminal
 ssh enjaulado1@10.199.8.153
+
 ```
 
 Dentro de la sesión SFTP, `cd httpdocs` y `put archivo.html` suben un archivo; `exit` cierra la conexión.
@@ -615,33 +658,36 @@ FPM (FastCGI Process Manager) es un servidor de aplicaciones PHP que se encarga 
 
 Una vez actualizado el sistema y mejorado los paquetes (update y upgrade) debemos de realizar los siguientes pasos:
 
-```bash
+```
 # Comprobamos que apache está instalado y activo.
-sudo systectl status apache2
+sudo systemctl status apache2
 
-# A continuación instalamos PHP y PHP8.3-FPM con la versión 8.3
+# A continuación instalamos PHP y PHP8.5-FPM
 sudo apt install php8.5-fpm php8.5
+
 ```
 
 En caso de no haber salido error al reiniciar, creamos en nuestro directorio ráiz del servidor un info.php y le introducimos lo siguiente:
 
-```php
+```
 <?php
 phpinfo();
 ?>
+
 ```
 
 Entramos en nuestra página principal y escribimos en la barra de busqueda:
-http://direccionip/info.php. Nos debería de salir una página como esta.
+`http://direccionip/info.php`. Nos debería de salir una página con la información de PHP.
 
 Por último activamos (o comprobamos que esta activado) y se recarga apache2:
 
-```bash
+```
 sudo a2enconf php8.5-fpm
 sudo systemctl restart apache2
 
 # Si se quisiera desactivar el fichero de configuración
 sudo a2disconf php8.5-fpm
+
 ```
 
 #### Extensiones
@@ -724,10 +770,11 @@ A continuación se listan las extensiones de PHP-FPM activas junto con una breve
 
 Primero se hace una copia del archivo.
 
-```bash
+```
 cd /etc/php/8.5/fpm/
 sudo cp php.ini php.ini.bk2026
 sudo nano php.ini
+
 ```
 
 * Configuración PHP por Entorno
@@ -768,7 +815,7 @@ Una vez explicado vamos a ir paso por paso detallando como aplicar esta configur
 Una vez instalado PHP y comprobado que nos funciona el info.php entramos en el directorio
 /etc/php/8.5/fpm donde encontraremos el archivo de configuración php.ini.
 
-```bash
+```
 cd /etc/php/8.5/fpm
 
 # Listamos el contenido y encontramos el archivo de configuración php.ini. Lo copiamos.
@@ -781,6 +828,7 @@ sudo nano php.ini
 
 #Una vez modificado y guardado, reiniciamos el servicio PHP.
 sudo systemctl restart php8.5-fpm
+
 ```
 
 ### 1.6 MariaDB
@@ -791,7 +839,7 @@ A continuación detallaremos el proceso de instalación y puesta en marcha de es
 
 ##### Instalación y configuración de MariaDB
 
-```bash
+```
 # Actualizamos el OS
 sudo apt update
 
@@ -800,13 +848,14 @@ sudo apt install mariadb-server -y
 
 # Una vez instalado comprobamos la version de MariaDB instalada.
 mariadb --version
+
 ```
 
 **Configuración**
 
 Una vez instalado el servicio de MariaDB nos vamos a la configuración de esta misma.
 
-```bash
+```
 # Nos dirigimos a este archivo y lo modificamos /etc/mysql/mariadb.conf.d/50-server.cnf
 sudo nano /etc/mysql/mariadb.conf.d/50-server.cnf
 
@@ -818,6 +867,7 @@ sudo systemctl restart mariadb
 sudo ss -punta | grep mariadb
 
 # Nos debe salir una linea así: tcp LISTEN 0 80 0.0.0.0:3306 0.0.0.0:* users:(("mariadb",pid=7865,fd=22))
+
 ```
 
 Con esto ya tenemos un servidor sql trabajando correctamente en nuestra máquina ubuntu server.
@@ -839,14 +889,16 @@ Para iniciar el servicio en modo comando, nos iniciará sin autenticar ningún u
 
 Se entra al cliente:
 
-```bash
+```
 sudo mariadb
+
 ```
 
 Luego se ejecuta:
 
-```sql
+```
 SHOW VARIABLES LIKE 'port';
+
 ```
 
 Resultado esperado:
@@ -865,41 +917,47 @@ Esto ofrece mayor seguridad, pero puede complicar el acceso desde programas exte
 
 Se abre el cliente de MariaDB:
 
-```bash
+```
 sudo mariadb
+
 ```
 
 Luego se crea un nuevo usuario con privilegios de root:
 
-```sql
+```
 CREATE USER 'adminsql'@'%' IDENTIFIED BY 'paso';
 GRANT ALL PRIVILEGES ON *.* TO 'adminsql'@'%' WITH GRANT OPTION;
+
 ```
 
 O también se puede usar:
 
-```sql
+```
 GRANT ALL ON *.* TO 'adminsql'@'%' IDENTIFIED BY 'paso' WITH GRANT OPTION;
+
 ```
 
 Se puede listar todos los usuarios y sus hosts:
 
-```sql
+```
 SELECT User, Host FROM mysql.user;
+
 ```
 
 Prueba de conexión con el nuevo usuario
 
-```bash
+```
 mariadb -u adminsql -p 
+
 ```
 
 * Asegurar el servidor MariaDB
 
 Se ejecuta el script de seguridad:
 
-```bash
+```
 sudo mariadb-secure-installation
+
 ```
 
 Este asistente te permitirá:
@@ -934,25 +992,28 @@ Este asistente te permitirá:
 
 * Se actualiza el servidor
 
-```bash
+```
 sudo apt update
 sudo apt upgrade
+
 ```
 
 * Se instala phpMyadmin
 
-```bash
+```
 sudo apt install phpmyadmin php-mbstring php-zip php-gd php-json php-curl
+
 ```
 
-Para comprobar que funciona pega esto en el navegador cambiando IP por la IP del servidor http://IP/phpmyadmin
+Para comprobar que funciona pega esto en el navegador cambiando IP por la IP del servidor `http://IP/phpmyadmin`
 
 * En caso de que el enlace no funcione por la redirección a https prueba a instalar los siguientes módulos
 
-```bash
+```
 sudo apt update
 sudo apt install php libapache2-mod-php php-mysql php-mbstring
 sudo systemctl restart apache2
+
 ```
 
 **Conexión con NetBeans**
@@ -964,8 +1025,9 @@ Al dar a next en el host pones la ip del servidor y en el user name y password p
 
 Debes permitir el puerto 3306 en el cortafuegos y borras el V6
 
-```bash
+```
 sudo ufw allow 3306
+
 ```
 
 Das a next 2 veces y le das el nombre que quieras a la conexión
@@ -977,3 +1039,86 @@ Debes instalar la extensión de MySQL y se añadirá una nueva pestaña lateral,
 Rellena los campos y ya está.
 
 En el campo Group puedes poner lo que quieras, es para organizar a tu gusto la disposición de las conexiones.
+
+## 2. Sitios virtuales
+
+### 2.1 Crear DNS sitio1 en Plesk
+
+Entramos en nuestra cuenta de Plesk, desplegamos nuestro dominio principal, damos a *Hosting y DNS* y a *DNS*.
+
+Damos a **Añadir registro** y configuramos el nuevo DNS con los datos de nuestro servidor local (`Tipo: A`, `Nombre de dominio: sitio1`, `Dirección IP: 10.199.8.153`) y pulsamos **Aceptar**.
+
+Damos a **Actualizar** en el aviso superior para aplicar los cambios. Si todo ha ido bien saldrá el mensaje de confirmación.
+
+### 2.2 Configurar sitio1
+
+Por si no tenemos la carpeta `error` en el directorio del usuario enjaulado (`enjaulado1`), la creamos y le damos permisos igual que a `httpdocs`:
+
+```
+sudo mkdir /var/www/enjaulado1/error
+sudo chmod 2775 -R /var/www/enjaulado1/error
+sudo chown enjaulado1:www-data -R /var/www/enjaulado1/error
+
+```
+
+Hacemos copia de seguridad del archivo por defecto para los sitios HTTP y abrimos la copia, en este caso `sitio1.conf`:
+
+```
+sudo cp /etc/apache2/sites-available/000-default.conf /etc/apache2/sites-available/sitio1.conf
+sudo nano /etc/apache2/sites-available/sitio1.conf
+
+```
+
+Por si necesitamos hacer la copia del archivo para HTTPS en vez del otro:
+
+```
+sudo cp /etc/apache2/sites-available/default-ssl.conf /etc/apache2/sites-available/sitio1.conf
+
+```
+
+Configuramos el archivo `sitio1.conf` (el que era HTTP) apuntando al directorio `httpdocs` de nuestro usuario enjaulado y enlazando con el socket de `php8.5-fpm`:
+
+```
+<VirtualHost *:80>
+
+  ServerName sitio1.alvarocalper.ieslossauces.es
+
+  ServerAdmin webmaster@localhost
+  DocumentRoot /var/www/enjaulado1/httpdocs
+
+  ErrorLog ${APACHE_LOG_DIR}/error-sitio1.log
+  ErrorLog /var/www/enjaulado1/error/error.log
+  CustomLog ${APACHE_LOG_DIR}/access-sitio1.log combined
+  ProxyPassMatch ^/(.*\.php)$ unix:/run/php/php8.5-fpm.sock|fcgi://127.0.0.1/var/www/enjaulado1/httpdocs
+
+</VirtualHost>
+
+```
+
+Ya hacemos lo siguiente:
+
+```
+# Habilita el nuevo sitio
+sudo a2ensite sitio1.conf
+
+# Deshabilita el sitio por defecto de Apache (opcional, si no lo necesitas)
+sudo a2dissite 000-default.conf
+
+# Verifica que la configuración de Apache no tenga errores
+sudo apache2ctl configtest
+
+# Recarga el servicio de Apache para aplicar los cambios
+sudo systemctl reload apache2
+
+```
+
+Sólo tiene que haber tres sitios activos: `000-default.conf`, `sitio1.conf` y `acp-used.conf`. Para saber cuáles están activos:
+
+```
+apache2ctl -S
+
+```
+
+Agregamos lo que sea a la carpeta `/var/www/enjaulado1/httpdocs/` para visualizarlo desde el navegador.
+
+> De momento funciona solo por HTTP; si se accede por HTTPS redirige a la carpeta principal `/var/www/html` a menos que se configure un VirtualHost específico para el puerto 443.
