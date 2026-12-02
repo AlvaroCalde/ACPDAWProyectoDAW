@@ -1,69 +1,112 @@
-- [1. Servidor de Desarrollo](#1-servidor-de-desarrollo)
-  - [1.1 Ubuntu Server 26.04.1 LTS](#11-ubuntu-server-26041-lts)
-    - [Configuración inicial](#configuración-inicial)
-    - [Nombre y configuración de red](#nombre-y-configuración-de-red)
-    - [Actualizar el sistema](#actualizar-el-sistema)
-    - [Configuración de fecha y hora](#configuración-de-fecha-y-hora)
-    - [Cuentas administradoras](#cuentas-administradoras)
-    - [Cuentas desarrolladoras](#cuentas-desarrolladoras)
-  - [1.2 UFW](#1.2_UFW)
-    - [Instalar cortafuegos](#instalar-cortafuegos)
-    - [Instalar antivirus](#instalar-antivirus)
-  - [1.3 SSH](#1.3_SSH)
-    - [Instalar SSH](#instalar-SSH)
-    - [Comprobar conexión](#comprobar-conexión)
-  - [1.4 Apache HTTP](#14-apache-http)
-    - [Instalación](#instalación)
-    - [Verficación del servicio](#verficación-del-servicio)
-    - [Protocolo HTTPS](#protocolo-https)
-    - [Cuentas enjauladas](#cuentas-enjauladas)
-  - [1.5 Ejecución PHP con PHP-FPM](#15-ejecución-php-con-php-fpm)
-    - [Instalación](#instalación-1)
-    - [Configuración del php.ini para un entorno de desarrollo.](#configuración-del-phpini-para-un-entorno-de-desarrollo)
-  - [1.6 MariaDB](#16-mariadb)
-      - [Instalación y configuración de MariaDB](#instalación-y-configuración-de-mariadb)
-    - [Consola de MariaDB](#consola-de-mariadb)
-    - [Creación de un usuario administrador](#creación-de-un-usuario-administrador)
-  - [1.7 PHPMyadmin](#17-phpmyadmin)
-    - [Instalación](#instalación-2)
-    
+* [1. Servidor de Desarrollo](#1-servidor-de-desarrollo)
 
+  * [1.1 Ubuntu Server 26.04.1 LTS](#11-ubuntu-server-26041-lts)
+
+    * [Configuración inicial](#configuración-inicial)
+
+    * [Nombre y configuración de red](#nombre-y-configuración-de-red)
+
+    * [Actualizar el sistema](#actualizar-el-sistema)
+
+    * [Configuración de fecha y hora](#configuración-de-fecha-y-hora)
+
+    * [Cuentas administradoras](#cuentas-administradoras)
+
+    * [Cuentas desarrolladoras](#cuentas-desarrolladoras)
+
+  * [1.2 UFW](#1.2_UFW)
+
+    * [Instalar cortafuegos](#instalar-cortafuegos)
+
+    * [Instalar antivirus](#instalar-antivirus)
+
+  * [1.3 SSH](#1.3_SSH)
+
+    * [Instalar SSH](#instalar-SSH)
+
+    * [Comprobar conexión](#comprobar-conexión)
+
+  * [1.4 Apache HTTP](#14-apache-http)
+
+    * [Instalación](#instalación)
+
+    * [Verficación del servicio](#verficación-del-servicio)
+
+    * [Módulos](#módulos)
+
+    * [Protocolo HTTPS](#protocolo-https)
+
+    * [Cuentas enjauladas](#cuentas-enjauladas)
+
+  * [1.5 Ejecución PHP con PHP-FPM](#15-ejecución-php-con-php-fpm)
+
+    * [Instalación](#instalación-1)
+
+    * [Extensiones](#extensiones)
+
+    * [Configuración del php.ini para un entorno de desarrollo.](#configuración-del-phpini-para-un-entorno-de-desarrollo)
+
+  * [1.6 MariaDB](#16-mariadb)
+
+    * [Instalación y configuración de MariaDB](#instalación-y-configuración-de-mariadb)
+
+    * [Consola de MariaDB](#consola-de-mariadb)
+
+    * [Creación de un usuario administrador](#creación-de-un-usuario-administrador)
+
+  * [1.7 PHPMyadmin](#17-phpmyadmin)
+
+    * [Instalación](#instalación-2)
 
 ## 1. Servidor de Desarrollo
 
 ### 1.1 Ubuntu Server 26.04.1 LTS
 
 #### Configuración inicial
+
 **Configuración principal**
-> **Nombre de la máquina**: acp-used\
-> **Memoria RAM**: 2G\
-> **Particiones**: 150G(/) y resto (350GB) (/var)\
-> **Configuración de red interface**: xxxx \
-> **Dirección IP** :10.199.8.153/22\
-> **GW**: 10.199.8.1\
+
+> **Nombre de la máquina**: acp-used
+>
+> **Memoria RAM**: 2G
+>
+> **Particiones**: 150G(/) y resto (350GB) (/var)
+>
+> **Configuración de red interface**: xxxx 
+>
+> **Dirección IP** :10.199.8.153/22
+>
+> **GW**: 10.199.8.1
+>
 > **DNS**: 10.151.123.21 o 10.151.126.21
 
-Para cambiar el hostname se usa: 
+Para cambiar el hostname se usa:
+
 ```bash
 sudo hostnamectl set-hostname nuevo-nombre
 ```
 
 Para comprobar todos estos valores debemos usar los siguientes comandos:
+
 ```bash
 hostname
 
 lsblk
 sudo fdisk -l /dev/sda                          # Comprobar las distintas particiones del disco, su tamaño y su raíz
 ```
+
 #### Nombre y configuración de red
+
 **Configuración de red**
 Antes de realizar cualquier cambio en la configuración mostramos la ip que tenemos y el dns de nuestra red mediante estos comandos.
+
 ```bash
 ip a
 ```
+
 Editar el fichero de configuración del interface de red  **/etc/netplan**.
 
-```bash
+```yaml
 # This is the network config written by 'subiquity'
 network:
   version: 2
@@ -78,13 +121,16 @@ network:
       nameservers:
         addresses: [10.151.123.21, 10.151.126.21]
         search: [educa.jcyl.es]
-````
+```
 
 Para terminar, debemos realizar el siguiente comando:
+
 ```bash
 sudo netplan apply              # Aplicamos la configuración de red guardada en el archivo enp0s3.yaml.
 ```
+
 #### Actualizar el sistema
+
 Antes de realizar una instalación nueva o al encender nuestra máquina virtual se debe actualizar el sistema
 y sus aplicaciones.
 
@@ -92,8 +138,11 @@ y sus aplicaciones.
 sudo apt update                 # Actualiza el sistema y aplicaciones
 sudo apt upgrade                # Actualiza los paquetes
 ```
+
 #### Configuración de fecha y hora
-Para comprobar la fecha y la hora, y modificarlas, usaremos los siguientes comandos: 
+
+Para comprobar la fecha y la hora, y modificarlas, usaremos los siguientes comandos:
+
 ```bash
 date                                                # Comprobar la fecha y hora
 # Comprobar la hora y fechar en formato: día YYYY-MM-DD HH:MM:SS 
@@ -104,10 +153,12 @@ timedatectl
 sudo timedatectl set-timezone Europe/Madrid         # En caso de querer poner la zona horaria de Madrid UTG+1.
 ```
 
-#### Cuentas administradoras 
+#### Cuentas administradoras
 
-> root(inicio)\
-> miadmin/paso\  
+> root(inicio)
+>
+> miadmin/paso\
+>
 > miadmin2/paso
 
 Apache ya nos crea (durante la instalación principal) una cuenta administradora a la cual podemos introducirle un nombre y una contraseña(miadmin).
@@ -131,7 +182,7 @@ su nombreusuario                        # Inicia sesión en el usuario indicado.
 exit                                    # Cierra la sesión actual.
 ```
 
-#### Cuentas desarrolladoras 
+#### Cuentas desarrolladoras
 
 > operadorweb/paso
 > operadorweb2/paso
@@ -150,14 +201,12 @@ ls -al /var/www/html
 drwxrwxr-x 2 operadorweb www-data  4096 oct  9 10:30 .
 drwxr-xr-x 3 root        root      4096 oct  9 10:30 ..
 -rwxrwxr-x 1 operadorweb www-data 10671 oct  9 10:30 index.html
-
 ```
-
-
 
 ## 1.2  UFW
 
 #### Instalar cortafuegos
+
 Para comprobar el estado del cortafuegos y saber si está activado o desactivado, se debe  usar el siguiente comando:
 
 ```bash
@@ -179,7 +228,9 @@ sudo ufw delete "numeropuerto"
 ```
 
 #### Instalar antivirus
+
 Se actualiza el servidor
+
 ```bash
 sudo apt update
 sudo apt upgrade -y
@@ -193,28 +244,32 @@ sudo apt install clamav clamav-daemon -y
 
 Se actualiza la base de datos del virus:
 Pimero se detiene el servicio
+
 ```bash
 sudo systemctl stop clamav-freshclam
 ```
 
 y se actualiza la base de datos manualmente
+
 ```bash
 sudo freshclam
 ```
 
 Se inicia y habilita para el arranque automatico
+
 ```bash
 sudo systemctl start clamav-freshclam
 sudo systemctl enable clamav-freshclam
 ```
 
 Se verifica el servicio de actualización de definiciones de virus esté activo:
+
 ```bash
 systemctl status clamav-freshclam
 ```
 
-
 Para saber la version del antivirus
+
 ```bash
 clamscan --version
 ```
@@ -222,6 +277,7 @@ clamscan --version
 ## 1.3 SSH
 
 #### Instalar SSH
+
 El protocolo de red SSH permite controlar y modificar servidores remotos de manera segura a través de Internet.
 
 En el momento que estamos instalando el sistema operativo Ubuntu Server 26.04.1 LTS el instalador nos pregunta si queremos el servicio SSH.
@@ -230,6 +286,7 @@ Por tanto tenemos dos opciones para obtener el servicio SSH en nuestra máquina:
 **1ª Opción:** preinstalarlo durante la instalación del sistema operativo.
 
 **2ª Opción:** usar el siguiente comando:
+
 ```bash
 # Actualizamos el sistema operativo.
 sudo apt update
@@ -239,6 +296,7 @@ sudo apt install openssh-server -y
 ```
 
 En cualquiera de los dos casos debemos de comprobar que se ha instalado el servicio correctamente:
+
 ```bash
 sudo systemctl status ssh
 
@@ -250,8 +308,10 @@ sudo systemctl enable ssh
 ```
 
 #### Comprobar conexión
+
 Para conectarnos con la máquina con SSH deberemos abrir la consola de comandos en un dispositivo de la misma red
 y escribir el siguiente comando:
+
 ```bash
 ssh usuario@ip
 ```
@@ -262,12 +322,12 @@ Hay que tener en cuenta que los límites de que se puede hacer los marcan los pr
 ### 1.4 Apache HTTP
 
 #### Instalación
-Para instalar un servidor web vamos a descargar y configurar Apache. El primer paso es actualizar el SO y 
-también los paquetes instalados. A continuación instalamos Apache2 y abrimos el puerto 80 que es el utilizados 
+
+Para instalar un servidor web vamos a descargar y configurar Apache. El primer paso es actualizar el SO y
+también los paquetes instalados. A continuación instalamos Apache2 y abrimos el puerto 80 que es el utilizados
 por Apache. Al abrir el puerto se abrirá tanto el normal como el (v6) y, por recomendación de seguridad, lo borraremos.
 
 ```bash
-
 sudo apt update                         #Actualizamos OS
 sudo apt upgrade                        #Actualizamos paquetes instalados
 
@@ -277,7 +337,6 @@ sudo ufw allow 80                       #Habilitamos el puerto 80 desde el corta
 
 sudo ufw status numbered                
 sudo ufw delete 'numeropuerto'          #Borramos el puerto 80 (v6) usando su número de indetificación
-
 ```
 
 Si no se ha añadido antes el usuario operadorweb:
@@ -295,29 +354,84 @@ ls -al /var/www/html
 drwxrwxr-x 2 operadorweb www-data  4096 oct  9 10:30 .
 drwxr-xr-x 3 root        root      4096 oct  9 10:30 ..
 -rwxrwxr-x 1 operadorweb www-data 10671 oct  9 10:30 index.html
-
 ```
+
 #### Verficación del servicio
 
-Para verificar que Apache se ha instalado y está funcionando correctamente tenemos dos formas: entrando a un 
-navegador desde el ordenador anfitrión y buscando la página con al dirección IP de la máquina. Si aparece una 
-página como la de abajo es que Apache esta funcionando correctamente y que ambas máquinas están en la misma red. 
+Para verificar que Apache se ha instalado y está funcionando correctamente tenemos dos formas: entrando a un
+navegador desde el ordenador anfitrión y buscando la página con al dirección IP de la máquina. Si aparece una
+página como la de abajo es que Apache esta funcionando correctamente y que ambas máquinas están en la misma red.
 La otra forma es mediante los siguientes comandos:
 
 ```bash
-
 sudo service apache2 {opcion}
 sudo systemctl {opcion} apache2
-
 ```
 
+#### Módulos
+
+A continuación se listan los módulos de Apache activos junto con una breve descripción de su función:
+
+* **access_compat**: Proporciona compatibilidad con directivas de control de acceso antiguas de Apache 2.2 (como `Order`, `Allow` y `Deny`).
+
+* **auth_basic**: Habilita la autenticación HTTP básica mediante nombre de usuario y contraseña.
+
+* **authn_core**: Provee las funciones centrales de autenticación necesarias para otros módulos de verificación de identidad.
+
+* **authz_core**: Proporciona las capacidades básicas de autorización y control de acceso.
+
+* **autoindex**: Genera automáticamente listados de archivos cuando un directorio no contiene un archivo índice (como `index.html` o `index.php`).
+
+* **cgi**: Permite la ejecución de scripts CGI (*Common Gateway Interface*).
+
+* **cgid**: Ejecuta scripts CGI mediante un demonio externo, optimizado para MPM multihilo como *Event* o *Worker*.
+
+* **deflate**: Comprime las respuestas HTTP (GZIP) antes de enviarlas al navegador para reducir el consumo de ancho de banda.
+
+* **dir**: Gestiona la búsqueda y entrega de archivos índice predeterminados dentro de los directorios.
+
+* **fcgid**: Ejecuta aplicaciones (como PHP) mediante el protocolo FastCGI con gestión eficiente de procesos persistentes.
+
+* **filter**: Habilita el filtrado dinámico del contenido de salida antes de enviarlo al cliente.
+
+* **headers**: Permite añadir, modificar o eliminar cabeceras HTTP tanto en peticiones como en respuestas.
+
+* **include**: Habilita el soporte para *Server Side Includes* (SSI) en documentos web.
+
+* **negotiation**: Gestiona la negociación de contenido (idioma, formato o codificación) según las preferencias del navegador.
+
+* **passenger**: Integra Phusion Passenger para ejecutar aplicaciones web en Ruby, Python y Node.js.
+
+* **proxy** *(activo y bloqueado por dependencias)*: Proporciona la funcionalidad base de proxy y proxy inverso.
+
+* **proxy_fcgi** *(activo y bloqueado por dependencias)*: Permite redirigir peticiones hacia servidores FastCGI externos, como PHP-FPM.
+
+* **proxy_http**: Gestiona el reenvío de tráfico HTTP y HTTPS cuando Apache actúa como proxy inverso.
+
+* **proxy_lock** *(activo y bloqueado por dependencias)*: Proporciona mecanismos de bloqueo y sincronización para operaciones del módulo proxy.
+
+* **proxy_wstunnel**: Permite tunelizar conexiones WebSocket (`ws://` y `wss://`) hacia aplicaciones backend.
+
+* **reqtimeout**: Establece límites de tiempo para recibir cabeceras y cuerpos de peticiones, mitigando ataques de denegación de servicio como Slowloris.
+
+* **rewrite**: Motor de reescritura de URL en tiempo real mediante expresiones regulares (clave para redirecciones y URLs amigables).
+
+* **setenvif**: Define variables de entorno de forma condicional según características de la petición (IP, cabecera, navegador, etc.).
+
+* **socache_shmcb**: Implementa una caché de objetos compartida en memoria de alto rendimiento, utilizada habitualmente para sesiones SSL/TLS.
+
+* **suexec**: Permite ejecutar scripts CGI bajo el usuario propietario del dominio en lugar del usuario global del servidor web, aumentando el aislamiento.
+
+* **userdir**: Habilita el acceso a directorios web personales de usuarios del sistema mediante rutas del tipo `/~usuario`.
 
 #### Protocolo HTTPS
-Es la versión segura del protocolo HTTP, el cual cifra la comunicación entre el navegador y el servidor, 
+
+Es la versión segura del protocolo HTTP, el cual cifra la comunicación entre el navegador y el servidor,
 garantizando confidencialidad, integridad y autenticación de los datos.
 
 **Instalación**
 Generar clave privada SSL
+
 ```bash
 # Habilitamos el módulo ssl
 sudo a2enmod ssl
@@ -360,14 +474,19 @@ sudo ufw status numbered # Comprobar el número del puerto 443(v6)
 sudo ufw delete (nº)
 ```
 
-**Redirección de http a https**          
+**Redirección de http a https**
+
 Modificar el archivo de configuración de Apache
-``` bash
+
+```bash
 sudo nano /etc/apache2/apache2.conf
 ```
-Busca las lineas que modifican el directorio var/www y en AllowOverride cambia None por All   
+
+Busca las lineas que modifican el directorio var/www y en AllowOverride cambia None por All
+
 Para quitar un aviso más adelante entramos a la configuración del sitio y añadimos un ServerName con el nombre del server
-``` bash
+
+```bash
 sudo nano /etc/apache2/sites-available/000-default.conf
 
 ServerName acp-used
@@ -377,17 +496,18 @@ sudo apache2ctl configtest # Revisamos que la sintaxis esté bien(aquí daba el 
 sudo systemctl restart apache2
 ```
 
-
 **Consejo**
 Al entrar con un navegador al servidor, nos indica que no es seguro debido a que la autoridad certificadora no es segura.
 El certificado es autofirmado por el usuario, en este caso yo, y no es de confianza para el navegador. Esto se puede se puede resolver
 de dos formas.
+
 > 1. Pedir a una autoridad certificadora que firme el certificado para que así sea reconocido por el navegador y sea seguro.\
-> 2. Introducir como autoridad certificadora a tu propio usuario en tu dispositivo. No supone un riesgo ya que te estás dando confianza
-> a ti mismo.
 >
+> 2. Introducir como autoridad certificadora a tu propio usuario en tu dispositivo. No supone un riesgo ya que te estás dando confianza
+>    a ti mismo.
 
 #### Cuentas enjauladas
+
 Un usuario **enjaulado** (*chroot*) ve su carpeta como si fuera la raíz `/` del sistema: no puede salir de ella ni ver nada del resto del servidor. Es la forma habitual de dar acceso a un alojamiento web a clientes o alumnos. La parte de SSH que lo hace posible se configuró en el [apartado 1.4](#14-actualización-nombre-zona-horaria-ssh-cortafuegos-y-antivirus) (`Match Group sftpusers`).
 
 **1. Crear el grupo** de los usuarios enjaulados:
@@ -432,10 +552,6 @@ sudo chown -R enjaulado1:www-data /var/www/enjaulado1/httpdocs
 ```
 
 > **¿Qué es el 2 de `2775`?** Es el bit *setgid*: todo lo que se cree dentro de `httpdocs` heredará el grupo `www-data`, de modo que Apache siempre podrá leer lo que suba el usuario.
-
----
-
-
 
 ```bash
 # Información de operadorweb
@@ -491,14 +607,14 @@ ssh enjaulado1@10.199.8.153
 
 Dentro de la sesión SFTP, `cd httpdocs` y `put archivo.html` suben un archivo; `exit` cierra la conexión.
 
----   
-
-
 ### 1.5 Ejecución PHP con PHP-FPM
+
 FPM (FastCGI Process Manager) es un servidor de aplicaciones PHP que se encarga de interpretar código PHP.
 
 #### Instalación
+
 Una vez actualizado el sistema y mejorado los paquetes (update y upgrade) debemos de realizar los siguientes pasos:
+
 ```bash
 # Comprobamos que apache está instalado y activo.
 sudo systectl status apache2
@@ -508,15 +624,18 @@ sudo apt install php8.5-fpm php8.5
 ```
 
 En caso de no haber salido error al reiniciar, creamos en nuestro directorio ráiz del servidor un info.php y le introducimos lo siguiente:
-```bash
+
+```php
 <?php
 phpinfo();
 ?>
 ```
+
 Entramos en nuestra página principal y escribimos en la barra de busqueda:
 http://direccionip/info.php. Nos debería de salir una página como esta.
 
 Por último activamos (o comprobamos que esta activado) y se recarga apache2:
+
 ```bash
 sudo a2enconf php8.5-fpm
 sudo systemctl restart apache2
@@ -525,8 +644,86 @@ sudo systemctl restart apache2
 sudo a2disconf php8.5-fpm
 ```
 
+#### Extensiones
+
+A continuación se listan las extensiones de PHP-FPM activas junto con una breve descripción de su función:
+
+* **bcmath**: Proporciona funciones matemáticas de precisión arbitraria para trabajar con números decimales de cualquier tamaño y precisión.
+
+* **curl**: Permite realizar peticiones HTTP, HTTPS, FTP y otros protocolos para comunicarse con APIs y servidores externos.
+
+* **dba**: Ofrece una capa de abstracción para acceder a bases de datos de estilo Berkeley DB (clave-valor).
+
+* **dom**: Permite manipular documentos XML y HTML mediante la API del Modelo de Objetos del Documento (DOM).
+
+* **enchant**: Integra bibliotecas de corrección ortográfica para revisar y sugerir palabras en distintos idiomas.
+
+* **fileinfo**: Detecta el tipo de contenido (MIME) y la codificación de archivos analizando sus secuencias de bytes mágicos.
+
+* **gd**: Biblioteca para crear, editar y manipular imágenes dinámicamente (redimensionar, recortar, añadir marcas de agua, etc.).
+
+* **imagick**: Conecta PHP con ImageMagick para el procesamiento avanzado de imágenes en múltiples formatos.
+
+* **imap**: Habilita la comunicación con servidores de correo electrónico mediante protocolos IMAP, POP3 y NNTP.
+
+* **intl**: Proporciona herramientas de internacionalización y localización (formateo de fechas, monedas, números y ordenación según idioma).
+
+* **ldap**: Permite conectarse y consultar servidores de directorio LDAP (como Active Directory u OpenLDAP).
+
+* **mbstring**: Gestiona cadenas de texto multibyte, imprescindible para trabajar correctamente con codificaciones como UTF-8.
+
+* **mysqli**: Controlador mejorado para conectar y ejecutar consultas en bases de datos MySQL y MariaDB.
+
+* **mysqlnd**: Controlador nativo de MySQL para PHP que gestiona la comunicación de bajo nivel y optimiza el rendimiento y la memoria.
+
+* **odbc**: Permite la conexión a bases de datos compatibles con el estándar ODBC (*Open Database Connectivity*).
+
+* **pdo**: Proporciona una capa de abstracción ligera y uniforme para acceder a distintos sistemas de bases de datos desde PHP.
+
+* **pdo_mysql**: Controlador específico de PDO para interactuar con bases de datos MySQL y MariaDB.
+
+* **pdo_odbc**: Controlador de PDO para conectarse a orígenes de datos mediante ODBC.
+
+* **pdo_pgsql**: Controlador de PDO para interactuar con bases de datos PostgreSQL.
+
+* **pdo_sqlite**: Controlador de PDO para trabajar con bases de datos ligeras SQLite.
+
+* **pgsql**: Extensión nativa para conectarse y ejecutar consultas directamente sobre bases de datos PostgreSQL.
+
+* **phar**: Permite crear, ejecutar y empaquetar aplicaciones o bibliotecas enteras de PHP en un único archivo `.phar`.
+
+* **posix**: Proporciona acceso a funciones de sistema operativo compatibles con el estándar POSIX (procesos, usuarios, permisos, etc.).
+
+* **pspell**: Permite realizar revisiones ortográficas y obtener sugerencias mediante el motor Aspell.
+
+* **redis**: Cliente nativo de alto rendimiento para conectarse e interactuar con almacenes en memoria y caché Redis.
+
+* **soap**: Habilita la creación y el consumo de servicios web basados en el protocolo SOAP y XML.
+
+* **sodium**: Proporciona funciones criptográficas modernas y seguras (cifrado, firmas digitales, generación de hashes y claves).
+
+* **sqlite3**: Permite gestionar bases de datos locales embebidas SQLite versión 3 sin necesidad de un servidor dedicado.
+
+* **sysvmsg**: Implementa el soporte para colas de mensajes System V para la comunicación entre procesos.
+
+* **sysvsem**: Proporciona mecanismos de semáforos System V para sincronizar el acceso a recursos compartidos entre procesos.
+
+* **sysvshm**: Permite el uso de segmentos de memoria compartida System V entre distintos procesos.
+
+* **tidy**: Analiza, limpia y repara código HTML/XHTML mal formado.
+
+* **xmlreader**: Lector de documentos XML basado en flujo (*pull parser*) que consume muy poca memoria para archivos grandes.
+
+* **xmlwriter**: Genera documentos y flujos XML de manera rápida y estructurada.
+
+* **xsl**: Permite transformar documentos XML en otros formatos (como HTML o texto plano) mediante hojas de estilo XSLT.
+
+* **zip**: Habilita la lectura, creación y extracción de archivos comprimidos en formato ZIP.
+
 #### Configuración del php.ini para un entorno de desarrollo.
-Primero se hace una copia del archivo.  
+
+Primero se hace una copia del archivo.
+
 ```bash
 cd /etc/php/8.5/fpm/
 sudo cp php.ini php.ini.bk2026
@@ -537,25 +734,24 @@ sudo nano php.ini
 
 Esta tabla compara las configuraciones de PHP para los entornos de **Desarrollo** y **Producción** en las secciones **General** y **Errores**.
 
-| Directiva | DESARROLLO | PRODUCCIÓN |
-| :--- | :--- | :--- |
-| **GENERAL** | | |
-| `file-uploads` | `On` | `On` |
-| `allow-url_fopen` | `On` | `Off` |
-| `memory_limit` | `256M` | `256M` |
-| `upload_max_filesize` | `100M` | `100M` |
-| `max_execution_time` | `360` | `360` |
-| `date.timezone` | `Europe/Madrid` | `Europe/Madrid` |
-| **ERRORES** | | |
-| `display_errors` | `On` | `Off` |
-| `error_reporting` | `E_ALL` | `E_ALL & ~E_NOTICE` |
-| `display_startup_errors` | `On` | `Off` |
-| `log_errors` | `On` | `On` |
-| `error_log` | `/var/log/php_errors.log` | - |
-
----
+| Directiva | DESARROLLO | PRODUCCIÓN | 
+| ----- | ----- | ----- | 
+| **GENERAL** |  |  | 
+| `file-uploads` | `On` | `On` | 
+| `allow-url_fopen` | `On` | `Off` | 
+| `memory_limit` | `256M` | `256M` | 
+| `upload_max_filesize` | `100M` | `100M` | 
+| `max_execution_time` | `360` | `360` | 
+| `date.timezone` | `Europe/Madrid` | `Europe/Madrid` | 
+| **ERRORES** |  |  | 
+| `display_errors` | `On` | `Off` | 
+| `error_reporting` | `E_ALL` | `E_ALL & ~E_NOTICE` | 
+| `display_startup_errors` | `On` | `Off` | 
+| `log_errors` | `On` | `On` | 
+| `error_log` | `/var/log/php_errors.log` | \- | 
 
 La configuración que vamos a aplicar en nuestro servicio de PHP es el siguiente:
+
 > display_errors: On
 > display_startup: On
 > memory_limit: 256M
@@ -571,6 +767,7 @@ Una vez explicado vamos a ir paso por paso detallando como aplicar esta configur
 
 Una vez instalado PHP y comprobado que nos funciona el info.php entramos en el directorio
 /etc/php/8.5/fpm donde encontraremos el archivo de configuración php.ini.
+
 ```bash
 cd /etc/php/8.5/fpm
 
@@ -587,6 +784,7 @@ sudo systemctl restart php8.5-fpm
 ```
 
 ### 1.6 MariaDB
+
 El gestor de base de datos que hemos escogido, compatible con PHP, es MariaDB.
 MariaDB es un sistema de gestión de bases de datos relacional, muy similar a MySQL, permitiendo almacenar, organizar y acceder a información mediante el lenguaje SQL.
 A continuación detallaremos el proceso de instalación y puesta en marcha de este servicio.
@@ -604,7 +802,8 @@ sudo apt install mariadb-server -y
 mariadb --version
 ```
 
-**Configuración**\
+**Configuración**
+
 Una vez instalado el servicio de MariaDB nos vamos a la configuración de esta misma.
 
 ```bash
@@ -622,21 +821,22 @@ sudo ss -punta | grep mariadb
 ```
 
 Con esto ya tenemos un servidor sql trabajando correctamente en nuestra máquina ubuntu server.
-Para iniciar el servicio en modo comando, nos iniciará sin autenticar ningún usuario. 
+Para iniciar el servicio en modo comando, nos iniciará sin autenticar ningún usuario.
 
 * Comandos útiles del servicio
 
-| Acción                         | Comando                          | Descripción                                                  |
-| ------------------------------ | -------------------------------- | ------------------------------------------------------------ |
-| Iniciar el servicio            | `sudo systemctl start mariadb`   | Inicia el servidor MariaDB.                                  |
-| Detener el servicio            | `sudo systemctl stop mariadb`    | Detiene el servidor MariaDB.                                 |
-| Reiniciar el servicio          | `sudo systemctl restart mariadb` | Reinicia el servidor.                                        |
-| Ver estado del servicio        | `sudo systemctl status mariadb`  | Muestra si el servidor está activo o inactivo.               |
-| Habilitar inicio automático    | `sudo systemctl enable mariadb`  | Configura el servicio para iniciarse al arrancar el sistema. |
-| Deshabilitar inicio automático | `sudo systemctl disable mariadb` | Evita que el servicio se inicie automáticamente.             |
-| Ver versión instalada          | `mariadb --version`              | Muestra la versión actual de MariaDB instalada.              |
+| Acción | Comando | Descripción | 
+| ----- | ----- | ----- | 
+| Iniciar el servicio | `sudo systemctl start mariadb` | Inicia el servidor MariaDB. | 
+| Detener el servicio | `sudo systemctl stop mariadb` | Detiene el servidor MariaDB. | 
+| Reiniciar el servicio | `sudo systemctl restart mariadb` | Reinicia el servidor. | 
+| Ver estado del servicio | `sudo systemctl status mariadb` | Muestra si el servidor está activo o inactivo. | 
+| Habilitar inicio automático | `sudo systemctl enable mariadb` | Configura el servicio para iniciarse al arrancar el sistema. | 
+| Deshabilitar inicio automático | `sudo systemctl disable mariadb` | Evita que el servicio se inicie automáticamente. | 
+| Ver versión instalada | `mariadb --version` | Muestra la versión actual de MariaDB instalada. | 
 
 #### Consola de MariaDB
+
 Se entra al cliente:
 
 ```bash
@@ -651,11 +851,12 @@ SHOW VARIABLES LIKE 'port';
 
 Resultado esperado:
 
-| Variable_name | Value |
-| ------------- | ----- |
-| port          | 3306  |
+| Variable_name | Value | 
+| ----- | ----- | 
+| port | 3306 | 
 
 #### Creación de un usuario administrador
+
 En sistemas Ubuntu con MariaDB 10.3, el usuario **root** se autentica mediante el complemento **unix_socket** por defecto, en lugar de una contraseña.
 Esto ofrece mayor seguridad, pero puede complicar el acceso desde programas externos (p. ej., phpMyAdmin).
 
@@ -681,7 +882,7 @@ O también se puede usar:
 GRANT ALL ON *.* TO 'adminsql'@'%' IDENTIFIED BY 'paso' WITH GRANT OPTION;
 ```
 
- Se puede listar todos los usuarios y sus hosts:
+Se puede listar todos los usuarios y sus hosts:
 
 ```sql
 SELECT User, Host FROM mysql.user;
@@ -692,8 +893,6 @@ Prueba de conexión con el nuevo usuario
 ```bash
 mariadb -u adminsql -p 
 ```
-
----
 
 * Asegurar el servidor MariaDB
 
@@ -706,18 +905,27 @@ sudo mariadb-secure-installation
 Este asistente te permitirá:
 
 * Configurar una contraseña fuerte para root.
+
 * Eliminar usuarios anónimos.
+
 * Deshabilitar el inicio de sesión remoto del root.
+
 * Eliminar bases de datos de prueba.
+
 * Recargar las tablas de privilegios.
 
 * Pasos del asistente
 
 1. Pulsa **Enter** si no hay contraseña de root definida.
+
 2. Define una **contraseña segura** para el usuario root.
+
 3. Elimina el usuario anónimo (**Sí**).
+
 4. Desactiva el acceso remoto del usuario root (**Sí**).
+
 5. Elimina la base de datos de prueba (**Sí**).
+
 6. Recarga los privilegios (**Sí**).
 
 ### 1.7 PHPMyadmin
@@ -725,36 +933,47 @@ Este asistente te permitirá:
 #### Instalación-2
 
 * Se actualiza el servidor
+
 ```bash
 sudo apt update
 sudo apt upgrade
 ```
+
 * Se instala phpMyadmin
+
 ```bash
 sudo apt install phpmyadmin php-mbstring php-zip php-gd php-json php-curl
 ```
-Para comprobar que funciona pega esto en el navegador cambiando IP por la IP del servidor http://IP/phpmyadmin    
+
+Para comprobar que funciona pega esto en el navegador cambiando IP por la IP del servidor http://IP/phpmyadmin
 
 * En caso de que el enlace no funcione por la redirección a https prueba a instalar los siguientes módulos
+
 ```bash
 sudo apt update
 sudo apt install php libapache2-mod-php php-mysql php-mbstring
 sudo systemctl restart apache2
 ```
 
-**Conexión con NetBeans**\
+**Conexión con NetBeans**
+
 Ve a la pestaña services, click derecho en databases>New connection elige mariadb y pon el driver que se puede descargar aquí
 https://dbschema.com/jdbc-driver/mariadb.html?srsltid=AU7gw4UWnA-b2npz9c4sMytfK6tYh_UTAg6pUr4ddLELS1TDDtim9ulA
 
 Al dar a next en el host pones la ip del servidor y en el user name y password pones los datos de adminsql
 
 Debes permitir el puerto 3306 en el cortafuegos y borras el V6
-``` bash 
+
+```bash
 sudo ufw allow 3306
 ```
+
 Das a next 2 veces y le das el nombre que quieras a la conexión
 
-**Conexión con Visual Studio Code**\
-Debes instalar la extensión de MySQL y se añadirá una nueva pestaña lateral, haz click en esa pestaña y elige la opción de MariaDB.   
-Rellena los campos y ya está.   
-En el campo Group puedes poner lo que quieras, es para organizar a tu gusto la disposición de las conexiones.   
+**Conexión con Visual Studio Code**
+
+Debes instalar la extensión de MySQL y se añadirá una nueva pestaña lateral, haz click en esa pestaña y elige la opción de MariaDB.
+
+Rellena los campos y ya está.
+
+En el campo Group puedes poner lo que quieras, es para organizar a tu gusto la disposición de las conexiones.
