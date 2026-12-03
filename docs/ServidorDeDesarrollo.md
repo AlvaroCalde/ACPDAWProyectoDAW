@@ -35,6 +35,8 @@
   - [Módulos](#módulos)
 
   - [Protocolo HTTPS](#protocolo-https)
+    
+  - [Configuración SFTP](#configuración-sftp)
 
   - [Cuentas enjauladas](#cuentas-enjauladas)
 
@@ -568,6 +570,35 @@ de dos formas.
 >
 > 2. Introducir como autoridad certificadora a tu propio usuario en tu dispositivo. No supone un riesgo ya que te estás dando confianza
 >    a ti mismo.
+
+#### Configuración SFTP
+
+Para habilitar el acceso SFTP y restringir a los usuarios del grupo `sftpusers` a su propio directorio (enjaulados), editamos el archivo de configuración del servicio SSH:
+
+```bash
+sudo nano /etc/ssh/sshd_config
+```
+
+Buscamos la línea `Subsystem sftp /usr/lib/openssh/sftp-server`, la comentamos añadiendo `#` al principio y añadimos el resto de la configuración al final del archivo:
+
+```
+# Subsystem sftp /usr/lib/openssh/sftp-server
+
+Subsystem sftp internal-sftp
+
+Match Group sftpusers
+ChrootDirectory %h
+ForceCommand internal-sftp -u 2
+AllowTcpForwarding yes
+PermitTunnel no
+X11Forwarding no
+```
+
+Guardamos los cambios y reiniciamos el servicio SSH para aplicarlos:
+
+```bash
+sudo systemctl restart ssh
+```
 
 #### Cuentas enjauladas
 
