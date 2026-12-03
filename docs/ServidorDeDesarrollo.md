@@ -1,68 +1,68 @@
 - [1.1 Ubuntu Server 26.04.1 LTS](#11-ubuntu-server-26041-lts)
 
-- [Configuración inicial](#configuración-inicial)
+  - [Configuración inicial](#configuración-inicial)
 
-- [Nombre y configuración de red](#nombre-y-configuración-de-red)
+  - [Nombre y configuración de red](#nombre-y-configuración-de-red)
 
-- [Actualizar el sistema](#actualizar-el-sistema)
+  - [Actualizar el sistema](#actualizar-el-sistema)
 
-- [Configuración de fecha y hora](#configuración-de-fecha-y-hora)
+  - [Configuración de fecha y hora](#configuración-de-fecha-y-hora)
 
-- [Cuentas administradoras](#cuentas-administradoras)
+  - [Cuentas administradoras](#cuentas-administradoras)
 
-- [Cuentas desarrolladoras](#cuentas-desarrolladoras)
+  - [Cuentas desarrolladoras](#cuentas-desarrolladoras)
 
 - [1.2 UFW](#12-ufw)
 
-- [Instalar cortafuegos](#instalar-cortafuegos)
+  - [Instalar cortafuegos](#instalar-cortafuegos)
 
-- [Instalar antivirus](#instalar-antivirus)
+  - [Instalar antivirus](#instalar-antivirus)
 
 - [1.3 SSH](#13-ssh)
 
-- [Instalar SSH](#instalar-ssh)
+  - [Instalar SSH](#instalar-ssh)
+  
+  - [Comprobar conexión](#comprobar-conexión)
 
-- [Comprobar conexión](#comprobar-conexión)
-
-- [Configuración SFTP](#configuración-sftp)
+  - [Configuración SFTP](#configuración-sftp)
 
 - [1.4 Apache HTTP](#14-apache-http)
 
-- [Instalación](#instalación)
+  - [Instalación](#instalación)
 
-- [Verficación del servicio](#verficación-del-servicio)
+  - [Verficación del servicio](#verficación-del-servicio)
 
-- [Módulos](#módulos)
+  - [Módulos](#módulos)
 
-- [Protocolo HTTPS](#protocolo-https)
+  - [Protocolo HTTPS](#protocolo-https)
 
-- [Cuentas enjauladas](#cuentas-enjauladas)
+  - [Cuentas enjauladas](#cuentas-enjauladas)
 
 - [1.5 Ejecución PHP con PHP-FPM](#15-ejecución-php-con-php-fpm)
 
-- [Instalación](#instalación-1)
+  - [Instalación](#instalación-1)
 
-- [Extensiones](#extensiones)
+  - [Extensiones](#extensiones)
 
-- [Configuración del php.ini para un entorno de desarrollo.](#configuración-del-phpini-para-un-entorno-de-desarrollo)
+  - [Configuración del php.ini para un entorno de desarrollo.](#configuración-del-phpini-para-un-entorno-de-desarrollo)
 
 - [1.6 MariaDB](#16-mariadb)
 
-- [Instalación y configuración de MariaDB](#instalación-y-configuración-de-mariadb)
+  - [Instalación y configuración de MariaDB](#instalación-y-configuración-de-mariadb)
 
-- [Consola de MariaDB](#consola-de-mariadb)
+  - [Consola de MariaDB](#consola-de-mariadb)
 
-- [Creación de un usuario administrador](#creación-de-un-usuario-administrador)
+  - [Creación de un usuario administrador](#creación-de-un-usuario-administrador)
 
 - [1.7 PHPMyadmin](#17-phpmyadmin)
 
-- [Instalación](#instalación-2)
+  - [Instalación](#instalación-2)
 
 - [2. Sitios virtuales](#2-sitios-virtuales)
 
-- [2.1 Crear DNS sitio1 en Plesk](#21-crear-dns-sitio1-en-plesk)
+  - [2.1 Crear DNS sitio1 en Plesk](#21-crear-dns-sitio1-en-plesk)
 
-- [2.2 Configurar sitio1](#22-configurar-sitio1)
+  - [2.2 Configurar sitio1](#22-configurar-sitio1)
 
 ## 1. Servidor de Desarrollo
 
