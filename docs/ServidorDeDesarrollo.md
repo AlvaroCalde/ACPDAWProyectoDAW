@@ -1,67 +1,68 @@
+- [1.1 Ubuntu Server 26.04.1 LTS](#11-ubuntu-server-26041-lts)
 
-  * [1.1 Ubuntu Server 26.04.1 LTS](#11-ubuntu-server-26041-lts)
+- [Configuración inicial](#configuración-inicial)
 
-    * [Configuración inicial](#configuración-inicial)
+- [Nombre y configuración de red](#nombre-y-configuración-de-red)
 
-    * [Nombre y configuración de red](#nombre-y-configuración-de-red)
+- [Actualizar el sistema](#actualizar-el-sistema)
 
-    * [Actualizar el sistema](#actualizar-el-sistema)
+- [Configuración de fecha y hora](#configuración-de-fecha-y-hora)
 
-    * [Configuración de fecha y hora](#configuración-de-fecha-y-hora)
+- [Cuentas administradoras](#cuentas-administradoras)
 
-    * [Cuentas administradoras](#cuentas-administradoras)
+- [Cuentas desarrolladoras](#cuentas-desarrolladoras)
 
-    * [Cuentas desarrolladoras](#cuentas-desarrolladoras)
+- [1.2 UFW](#12-ufw)
 
-  * [1.2 UFW](#12-ufw)
+- [Instalar cortafuegos](#instalar-cortafuegos)
 
-    * [Instalar cortafuegos](#instalar-cortafuegos)
+- [Instalar antivirus](#instalar-antivirus)
 
-    * [Instalar antivirus](#instalar-antivirus)
+- [1.3 SSH](#13-ssh)
 
-  * [1.3 SSH](#13-ssh)
+- [Instalar SSH](#instalar-ssh)
 
-    * [Instalar SSH](#instalar-ssh)
+- [Comprobar conexión](#comprobar-conexión)
 
-    * [Comprobar conexión](#comprobar-conexión)
+- [Configuración SFTP](#configuración-sftp)
 
-  * [1.4 Apache HTTP](#14-apache-http)
+- [1.4 Apache HTTP](#14-apache-http)
 
-    * [Instalación](#instalación)
+- [Instalación](#instalación)
 
-    * [Verficación del servicio](#verficación-del-servicio)
+- [Verficación del servicio](#verficación-del-servicio)
 
-    * [Módulos](#módulos)
+- [Módulos](#módulos)
 
-    * [Protocolo HTTPS](#protocolo-https)
+- [Protocolo HTTPS](#protocolo-https)
 
-    * [Cuentas enjauladas](#cuentas-enjauladas)
+- [Cuentas enjauladas](#cuentas-enjauladas)
 
-  * [1.5 Ejecución PHP con PHP-FPM](#15-ejecución-php-con-php-fpm)
+- [1.5 Ejecución PHP con PHP-FPM](#15-ejecución-php-con-php-fpm)
 
-    * [Instalación](#instalación-1)
+- [Instalación](#instalación-1)
 
-    * [Extensiones](#extensiones)
+- [Extensiones](#extensiones)
 
-    * [Configuración del php.ini para un entorno de desarrollo.](#configuración-del-phpini-para-un-entorno-de-desarrollo)
+- [Configuración del php.ini para un entorno de desarrollo.](#configuración-del-phpini-para-un-entorno-de-desarrollo)
 
-  * [1.6 MariaDB](#16-mariadb)
+- [1.6 MariaDB](#16-mariadb)
 
-    * [Instalación y configuración de MariaDB](#instalación-y-configuración-de-mariadb)
+- [Instalación y configuración de MariaDB](#instalación-y-configuración-de-mariadb)
 
-    * [Consola de MariaDB](#consola-de-mariadb)
+- [Consola de MariaDB](#consola-de-mariadb)
 
-    * [Creación de un usuario administrador](#creación-de-un-usuario-administrador)
+- [Creación de un usuario administrador](#creación-de-un-usuario-administrador)
 
-  * [1.7 PHPMyadmin](#17-phpmyadmin)
+- [1.7 PHPMyadmin](#17-phpmyadmin)
 
-    * [Instalación](#instalación-2)
+- [Instalación](#instalación-2)
 
-* [2. Sitios virtuales](#2-sitios-virtuales)
+- [2. Sitios virtuales](#2-sitios-virtuales)
 
-  * [2.1 Crear DNS sitio1 en Plesk](#21-crear-dns-sitio1-en-plesk)
+- [2.1 Crear DNS sitio1 en Plesk](#21-crear-dns-sitio1-en-plesk)
 
-  * [2.2 Configurar sitio1](#22-configurar-sitio1)
+- [2.2 Configurar sitio1](#22-configurar-sitio1)
 
 ## 1. Servidor de Desarrollo
 
@@ -122,9 +123,9 @@ network:
     enp0s3:
       dhcp4: false
       addresses:
-        - 10.199.8.153/22
+- 10.199.8.153/22
       routes:
-        - to: default
+- to: default
           via: 10.199.8.1
       nameservers:
         addresses: [10.151.123.21, 10.151.126.21]
@@ -346,6 +347,35 @@ ssh usuario@ip
 Nos pedirá la contraseña del usuario y nos iniciará sesión. En ese momento podremos gestionar en remoto desde esa consola.
 Hay que tener en cuenta que los límites de que se puede hacer los marcan los privilegios que tenga el usuario conectado.
 
+#### Configuración SFTP
+
+Para habilitar el acceso SFTP y restringir a los usuarios del grupo `sftpusers` a su propio directorio (enjaulados), editamos el archivo de configuración del servicio SSH:
+
+```bash
+sudo nano /etc/ssh/sshd_config
+```
+
+Buscamos la línea `Subsystem sftp /usr/lib/openssh/sftp-server`, la comentamos añadiendo `#` al principio y añadimos el resto de la configuración al final del archivo:
+
+```
+# Subsystem sftp /usr/lib/openssh/sftp-server
+
+Subsystem sftp internal-sftp
+
+Match Group sftpusers
+ChrootDirectory %h
+ForceCommand internal-sftp -u 2
+AllowTcpForwarding yes
+PermitTunnel no
+X11Forwarding no
+```
+
+Guardamos los cambios y reiniciamos el servicio SSH para aplicarlos:
+
+```bash
+sudo systemctl restart ssh
+```
+
 ### 1.4 Apache HTTP
 
 #### Instalación
@@ -402,57 +432,57 @@ sudo systemctl {opcion} apache2
 
 A continuación se listan los módulos de Apache activos junto con una breve descripción de su función:
 
-* **access_compat**: Proporciona compatibilidad con directivas de control de acceso antiguas de Apache 2.2 (como `Order`, `Allow` y `Deny`).
+- **access_compat**: Proporciona compatibilidad con directivas de control de acceso antiguas de Apache 2.2 (como `Order`, `Allow` y `Deny`).
 
-* **auth_basic**: Habilita la autenticación HTTP básica mediante nombre de usuario y contraseña.
+- **auth_basic**: Habilita la autenticación HTTP básica mediante nombre de usuario y contraseña.
 
-* **authn_core**: Provee las funciones centrales de autenticación necesarias para otros módulos de verificación de identidad.
+- **authn_core**: Provee las funciones centrales de autenticación necesarias para otros módulos de verificación de identidad.
 
-* **authz_core**: Proporciona las capacidades básicas de autorización y control de acceso.
+- **authz_core**: Proporciona las capacidades básicas de autorización y control de acceso.
 
-* **autoindex**: Genera automáticamente listados de archivos cuando un directorio no contiene un archivo índice (como `index.html` o `index.php`).
+- **autoindex**: Genera automáticamente listados de archivos cuando un directorio no contiene un archivo índice (como `index.html` o `index.php`).
 
-* **cgi**: Permite la ejecución de scripts CGI (*Common Gateway Interface*).
+- **cgi**: Permite la ejecución de scripts CGI (*Common Gateway Interface*).
 
-* **cgid**: Ejecuta scripts CGI mediante un demonio externo, optimizado para MPM multihilo como *Event* o *Worker*.
+- **cgid**: Ejecuta scripts CGI mediante un demonio externo, optimizado para MPM multihilo como *Event* o *Worker*.
 
-* **deflate**: Comprime las respuestas HTTP (GZIP) antes de enviarlas al navegador para reducir el consumo de ancho de banda.
+- **deflate**: Comprime las respuestas HTTP (GZIP) antes de enviarlas al navegador para reducir el consumo de ancho de banda.
 
-* **dir**: Gestiona la búsqueda y entrega de archivos índice predeterminados dentro de los directorios.
+- **dir**: Gestiona la búsqueda y entrega de archivos índice predeterminados dentro de los directorios.
 
-* **fcgid**: Ejecuta aplicaciones (como PHP) mediante el protocolo FastCGI con gestión eficiente de procesos persistentes.
+- **fcgid**: Ejecuta aplicaciones (como PHP) mediante el protocolo FastCGI con gestión eficiente de procesos persistentes.
 
-* **filter**: Habilita el filtrado dinámico del contenido de salida antes de enviarlo al cliente.
+- **filter**: Habilita el filtrado dinámico del contenido de salida antes de enviarlo al cliente.
 
-* **headers**: Permite añadir, modificar o eliminar cabeceras HTTP tanto en peticiones como en respuestas.
+- **headers**: Permite añadir, modificar o eliminar cabeceras HTTP tanto en peticiones como en respuestas.
 
-* **include**: Habilita el soporte para *Server Side Includes* (SSI) en documentos web.
+- **include**: Habilita el soporte para *Server Side Includes* (SSI) en documentos web.
 
-* **negotiation**: Gestiona la negociación de contenido (idioma, formato o codificación) según las preferencias del navegador.
+- **negotiation**: Gestiona la negociación de contenido (idioma, formato o codificación) según las preferencias del navegador.
 
-* **passenger**: Integra Phusion Passenger para ejecutar aplicaciones web en Ruby, Python y Node.js.
+- **passenger**: Integra Phusion Passenger para ejecutar aplicaciones web en Ruby, Python y Node.js.
 
-* **proxy** *(activo y bloqueado por dependencias)*: Proporciona la funcionalidad base de proxy y proxy inverso.
+- **proxy** *(activo y bloqueado por dependencias)*: Proporciona la funcionalidad base de proxy y proxy inverso.
 
-* **proxy_fcgi** *(activo y bloqueado por dependencias)*: Permite redirigir peticiones hacia servidores FastCGI externos, como PHP-FPM.
+- **proxy_fcgi** *(activo y bloqueado por dependencias)*: Permite redirigir peticiones hacia servidores FastCGI externos, como PHP-FPM.
 
-* **proxy_http**: Gestiona el reenvío de tráfico HTTP y HTTPS cuando Apache actúa como proxy inverso.
+- **proxy_http**: Gestiona el reenvío de tráfico HTTP y HTTPS cuando Apache actúa como proxy inverso.
 
-* **proxy_lock** *(activo y bloqueado por dependencias)*: Proporciona mecanismos de bloqueo y sincronización para operaciones del módulo proxy.
+- **proxy_lock** *(activo y bloqueado por dependencias)*: Proporciona mecanismos de bloqueo y sincronización para operaciones del módulo proxy.
 
-* **proxy_wstunnel**: Permite tunelizar conexiones WebSocket (`ws://` y `wss://`) hacia aplicaciones backend.
+- **proxy_wstunnel**: Permite tunelizar conexiones WebSocket (`ws://` y `wss://`) hacia aplicaciones backend.
 
-* **reqtimeout**: Establece límites de tiempo para recibir cabeceras y cuerpos de peticiones, mitigando ataques de denegación de servicio como Slowloris.
+- **reqtimeout**: Establece límites de tiempo para recibir cabeceras y cuerpos de peticiones, mitigando ataques de denegación de servicio como Slowloris.
 
-* **rewrite**: Motor de reescritura de URL en tiempo real mediante expresiones regulares (clave para redirecciones y URLs amigables).
+- **rewrite**: Motor de reescritura de URL en tiempo real mediante expresiones regulares (clave para redirecciones y URLs amigables).
 
-* **setenvif**: Define variables de entorno de forma condicional según características de la petición (IP, cabecera, navegador, etc.).
+- **setenvif**: Define variables de entorno de forma condicional según características de la petición (IP, cabecera, navegador, etc.).
 
-* **socache_shmcb**: Implementa una caché de objetos compartida en memoria de alto rendimiento, utilizada habitualmente para sesiones SSL/TLS.
+- **socache_shmcb**: Implementa una caché de objetos compartida en memoria de alto rendimiento, utilizada habitualmente para sesiones SSL/TLS.
 
-* **suexec**: Permite ejecutar scripts CGI bajo el usuario propietario del dominio en lugar del usuario global del servidor web, aumentando el aislamiento.
+- **suexec**: Permite ejecutar scripts CGI bajo el usuario propietario del dominio en lugar del usuario global del servidor web, aumentando el aislamiento.
 
-* **userdir**: Habilita el acceso a directorios web personales de usuarios del sistema mediante rutas del tipo `/~usuario`.
+- **userdir**: Habilita el acceso a directorios web personales de usuarios del sistema mediante rutas del tipo `/~usuario`.
 
 #### Protocolo HTTPS
 
@@ -542,6 +572,35 @@ de dos formas.
 #### Cuentas enjauladas
 
 Un usuario **enjaulado** (*chroot*) ve su carpeta como si fuera la raíz `/` del sistema: no puede salir de ella ni ver nada del resto del servidor. Es la forma habitual de dar acceso a un alojamiento web a clientes o alumnos. La parte de SSH que lo hace posible se configuró en el apartado de SSH (`Match Group sftpusers`).
+
+##### Configuración SFTP
+
+Para que el enjaulamiento funcione, debemos editar el fichero `/etc/ssh/sshd_config`:
+
+```bash
+sudo nano /etc/ssh/sshd_config
+```
+
+Comentamos la línea `Subsystem sftp /usr/lib/openssh/sftp-server` y añadimos el bloque de configuración para el grupo `sftpusers`:
+
+```
+# Subsystem sftp /usr/lib/openssh/sftp-server
+
+Subsystem sftp internal-sftp
+
+Match Group sftpusers
+ChrootDirectory %h
+ForceCommand internal-sftp -u 2
+AllowTcpForwarding yes
+PermitTunnel no
+X11Forwarding no
+```
+
+Por último, reiniciamos el servicio SSH para que surta efecto:
+
+```bash
+sudo systemctl restart ssh
+```
 
 **1. Crear el grupo** de los usuarios enjaulados:
 
@@ -693,77 +752,77 @@ sudo a2disconf php8.5-fpm
 
 A continuación se listan las extensiones de PHP-FPM activas junto con una breve descripción de su función:
 
-* **bcmath**: Proporciona funciones matemáticas de precisión arbitraria para trabajar con números decimales de cualquier tamaño y precisión.
+- **bcmath**: Proporciona funciones matemáticas de precisión arbitraria para trabajar con números decimales de cualquier tamaño y precisión.
 
-* **curl**: Permite realizar peticiones HTTP, HTTPS, FTP y otros protocolos para comunicarse con APIs y servidores externos.
+- **curl**: Permite realizar peticiones HTTP, HTTPS, FTP y otros protocolos para comunicarse con APIs y servidores externos.
 
-* **dba**: Ofrece una capa de abstracción para acceder a bases de datos de estilo Berkeley DB (clave-valor).
+- **dba**: Ofrece una capa de abstracción para acceder a bases de datos de estilo Berkeley DB (clave-valor).
 
-* **dom**: Permite manipular documentos XML y HTML mediante la API del Modelo de Objetos del Documento (DOM).
+- **dom**: Permite manipular documentos XML y HTML mediante la API del Modelo de Objetos del Documento (DOM).
 
-* **enchant**: Integra bibliotecas de corrección ortográfica para revisar y sugerir palabras en distintos idiomas.
+- **enchant**: Integra bibliotecas de corrección ortográfica para revisar y sugerir palabras en distintos idiomas.
 
-* **fileinfo**: Detecta el tipo de contenido (MIME) y la codificación de archivos analizando sus secuencias de bytes mágicos.
+- **fileinfo**: Detecta el tipo de contenido (MIME) y la codificación de archivos analizando sus secuencias de bytes mágicos.
 
-* **gd**: Biblioteca para crear, editar y manipular imágenes dinámicamente (redimensionar, recortar, añadir marcas de agua, etc.).
+- **gd**: Biblioteca para crear, editar y manipular imágenes dinámicamente (redimensionar, recortar, añadir marcas de agua, etc.).
 
-* **imagick**: Conecta PHP con ImageMagick para el procesamiento avanzado de imágenes en múltiples formatos.
+- **imagick**: Conecta PHP con ImageMagick para el procesamiento avanzado de imágenes en múltiples formatos.
 
-* **imap**: Habilita la comunicación con servidores de correo electrónico mediante protocolos IMAP, POP3 y NNTP.
+- **imap**: Habilita la comunicación con servidores de correo electrónico mediante protocolos IMAP, POP3 y NNTP.
 
-* **intl**: Proporciona herramientas de internacionalización y localización (formateo de fechas, monedas, números y ordenación según idioma).
+- **intl**: Proporciona herramientas de internacionalización y localización (formateo de fechas, monedas, números y ordenación según idioma).
 
-* **ldap**: Permite conectarse y consultar servidores de directorio LDAP (como Active Directory u OpenLDAP).
+- **ldap**: Permite conectarse y consultar servidores de directorio LDAP (como Active Directory u OpenLDAP).
 
-* **mbstring**: Gestiona cadenas de texto multibyte, imprescindible para trabajar correctamente con codificaciones como UTF-8.
+- **mbstring**: Gestiona cadenas de texto multibyte, imprescindible para trabajar correctamente con codificaciones como UTF-8.
 
-* **mysqli**: Controlador mejorado para conectar y ejecutar consultas en bases de datos MySQL y MariaDB.
+- **mysqli**: Controlador mejorado para conectar y ejecutar consultas en bases de datos MySQL y MariaDB.
 
-* **mysqlnd**: Controlador nativo de MySQL para PHP que gestiona la comunicación de bajo nivel y optimiza el rendimiento y la memoria.
+- **mysqlnd**: Controlador nativo de MySQL para PHP que gestiona la comunicación de bajo nivel y optimiza el rendimiento y la memoria.
 
-* **odbc**: Permite la conexión a bases de datos compatibles con el estándar ODBC (*Open Database Connectivity*).
+- **odbc**: Permite la conexión a bases de datos compatibles con el estándar ODBC (*Open Database Connectivity*).
 
-* **pdo**: Proporciona una capa de abstracción ligera y uniforme para acceder a distintos sistemas de bases de datos desde PHP.
+- **pdo**: Proporciona una capa de abstracción ligera y uniforme para acceder a distintos sistemas de bases de datos desde PHP.
 
-* **pdo_mysql**: Controlador específico de PDO para interactuar con bases de datos MySQL y MariaDB.
+- **pdo_mysql**: Controlador específico de PDO para interactuar con bases de datos MySQL y MariaDB.
 
-* **pdo_odbc**: Controlador de PDO para conectarse a orígenes de datos mediante ODBC.
+- **pdo_odbc**: Controlador de PDO para conectarse a orígenes de datos mediante ODBC.
 
-* **pdo_pgsql**: Controlador de PDO para interactuar con bases de datos PostgreSQL.
+- **pdo_pgsql**: Controlador de PDO para interactuar con bases de datos PostgreSQL.
 
-* **pdo_sqlite**: Controlador de PDO para trabajar con bases de datos ligeras SQLite.
+- **pdo_sqlite**: Controlador de PDO para trabajar con bases de datos ligeras SQLite.
 
-* **pgsql**: Extensión nativa para conectarse y ejecutar consultas directamente sobre bases de datos PostgreSQL.
+- **pgsql**: Extensión nativa para conectarse y ejecutar consultas directamente sobre bases de datos PostgreSQL.
 
-* **phar**: Permite crear, ejecutar y empaquetar aplicaciones o bibliotecas enteras de PHP en un único archivo `.phar`.
+- **phar**: Permite crear, ejecutar y empaquetar aplicaciones o bibliotecas enteras de PHP en un único archivo `.phar`.
 
-* **posix**: Proporciona acceso a funciones de sistema operativo compatibles con el estándar POSIX (procesos, usuarios, permisos, etc.).
+- **posix**: Proporciona acceso a funciones de sistema operativo compatibles con el estándar POSIX (procesos, usuarios, permisos, etc.).
 
-* **pspell**: Permite realizar revisiones ortográficas y obtener sugerencias mediante el motor Aspell.
+- **pspell**: Permite realizar revisiones ortográficas y obtener sugerencias mediante el motor Aspell.
 
-* **redis**: Cliente nativo de alto rendimiento para conectarse e interactuar con almacenes en memoria y caché Redis.
+- **redis**: Cliente nativo de alto rendimiento para conectarse e interactuar con almacenes en memoria y caché Redis.
 
-* **soap**: Habilita la creación y el consumo de servicios web basados en el protocolo SOAP y XML.
+- **soap**: Habilita la creación y el consumo de servicios web basados en el protocolo SOAP y XML.
 
-* **sodium**: Proporciona funciones criptográficas modernas y seguras (cifrado, firmas digitales, generación de hashes y claves).
+- **sodium**: Proporciona funciones criptográficas modernas y seguras (cifrado, firmas digitales, generación de hashes y claves).
 
-* **sqlite3**: Permite gestionar bases de datos locales embebidas SQLite versión 3 sin necesidad de un servidor dedicado.
+- **sqlite3**: Permite gestionar bases de datos locales embebidas SQLite versión 3 sin necesidad de un servidor dedicado.
 
-* **sysvmsg**: Implementa el soporte para colas de mensajes System V para la comunicación entre procesos.
+- **sysvmsg**: Implementa el soporte para colas de mensajes System V para la comunicación entre procesos.
 
-* **sysvsem**: Proporciona mecanismos de semáforos System V para sincronizar el acceso a recursos compartidos entre procesos.
+- **sysvsem**: Proporciona mecanismos de semáforos System V para sincronizar el acceso a recursos compartidos entre procesos.
 
-* **sysvshm**: Permite el uso de segmentos de memoria compartida System V entre distintos procesos.
+- **sysvshm**: Permite el uso de segmentos de memoria compartida System V entre distintos procesos.
 
-* **tidy**: Analiza, limpia y repara código HTML/XHTML mal formado.
+- **tidy**: Analiza, limpia y repara código HTML/XHTML mal formado.
 
-* **xmlreader**: Lector de documentos XML basado en flujo (*pull parser*) que consume muy poca memoria para archivos grandes.
+- **xmlreader**: Lector de documentos XML basado en flujo (*pull parser*) que consume muy poca memoria para archivos grandes.
 
-* **xmlwriter**: Genera documentos y flujos XML de manera rápida y estructurada.
+- **xmlwriter**: Genera documentos y flujos XML de manera rápida y estructurada.
 
-* **xsl**: Permite transformar documentos XML en otros formatos (como HTML o texto plano) mediante hojas de estilo XSLT.
+- **xsl**: Permite transformar documentos XML en otros formatos (como HTML o texto plano) mediante hojas de estilo XSLT.
 
-* **zip**: Habilita la lectura, creación y extracción de archivos comprimidos en formato ZIP.
+- **zip**: Habilita la lectura, creación y extracción de archivos comprimidos en formato ZIP.
 
 #### Configuración del php.ini para un entorno de desarrollo.
 
@@ -776,7 +835,7 @@ sudo nano php.ini
 
 ```
 
-* Configuración PHP por Entorno
+- Configuración PHP por Entorno
 
 Esta tabla compara las configuraciones de PHP para los entornos de **Desarrollo** y **Producción** en las secciones **General** y **Errores**.
 
@@ -872,7 +931,7 @@ sudo ss -punta | grep mariadb
 Con esto ya tenemos un servidor sql trabajando correctamente en nuestra máquina ubuntu server.
 Para iniciar el servicio en modo comando, nos iniciará sin autenticar ningún usuario.
 
-* Comandos útiles del servicio
+- Comandos útiles del servicio
 
 | Acción | Comando | Descripción | 
 | ----- | ----- | ----- | 
@@ -950,7 +1009,7 @@ mariadb -u adminsql -p
 
 ```
 
-* Asegurar el servidor MariaDB
+- Asegurar el servidor MariaDB
 
 Se ejecuta el script de seguridad:
 
@@ -961,17 +1020,17 @@ sudo mariadb-secure-installation
 
 Este asistente te permitirá:
 
-* Configurar una contraseña fuerte para root.
+- Configurar una contraseña fuerte para root.
 
-* Eliminar usuarios anónimos.
+- Eliminar usuarios anónimos.
 
-* Deshabilitar el inicio de sesión remoto del root.
+- Deshabilitar el inicio de sesión remoto del root.
 
-* Eliminar bases de datos de prueba.
+- Eliminar bases de datos de prueba.
 
-* Recargar las tablas de privilegios.
+- Recargar las tablas de privilegios.
 
-* Pasos del asistente
+- Pasos del asistente
 
 1. Pulsa **Enter** si no hay contraseña de root definida.
 
@@ -989,7 +1048,7 @@ Este asistente te permitirá:
 
 #### Instalación-2
 
-* Se actualiza el servidor
+- Se actualiza el servidor
 
 ```
 sudo apt update
@@ -997,7 +1056,7 @@ sudo apt upgrade
 
 ```
 
-* Se instala phpMyadmin
+- Se instala phpMyadmin
 
 ```
 sudo apt install phpmyadmin php-mbstring php-zip php-gd php-json php-curl
@@ -1006,7 +1065,7 @@ sudo apt install phpmyadmin php-mbstring php-zip php-gd php-json php-curl
 
 Para comprobar que funciona pega esto en el navegador cambiando IP por la IP del servidor `http://IP/phpmyadmin`
 
-* En caso de que el enlace no funcione por la redirección a https prueba a instalar los siguientes módulos
+- En caso de que el enlace no funcione por la redirección a https prueba a instalar los siguientes módulos
 
 ```
 sudo apt update
