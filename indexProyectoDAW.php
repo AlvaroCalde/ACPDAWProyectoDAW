@@ -39,7 +39,7 @@
 
             <div class="UD4" id="4">           
                 <p>CONTROL DE VERSIONES</p>
-                <a href="https://github.com/AlvaroCalde/ACPDAWProyectoDAW/blob/master/docs/GitHub.md" class="ej"  target="_blank">Guía Git</a>
+                <a href="https://github.com/AlvaroCalde/ACPDAWProyectoDAW/blob/master/docs/GitHub.md" class="ej"  target="_blank">Git</a>
             </div>
            
         
